@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Zachraňte školní server – Průvodce učitele</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00e5ff;
+    --accent2: #ff4d6d;
+    --accent3: #a3e635;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e3a5f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    position: relative;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-header::before {
+    content: '> PŘÍSNĚ TAJNÉ – POUZE PRO UČITELE <';
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent2);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 30px rgba(0,229,255,0.4);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    margin-top: 0.5rem;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .story-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    padding: 1rem 1.25rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+    color: #cbd5e1;
+  }
+
+  .task {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+
+  .task-number {
+    position: absolute;
+    top: -12px;
+    left: 16px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .task-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .badge-paper { background: rgba(163,230,53,0.15); color: var(--accent3); border: 1px solid rgba(163,230,53,0.3); }
+  .badge-ipad { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.25); }
+  .badge-laptop { background: rgba(255,77,109,0.1); color: var(--accent2); border: 1px solid rgba(255,77,109,0.25); }
+  .badge-lego { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+
+  .answer-box {
+    background: rgba(0,229,255,0.05);
+    border: 1px dashed rgba(0,229,255,0.2);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .answer-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 0.4rem;
+  }
+
+  .key-pill {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 6px;
+    margin-top: 0.5rem;
+    letter-spacing: 4px;
+  }
+
+  .rotation-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+  }
+
+  .rotation-table th {
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 8px 12px;
+    text-align: left;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+  }
+
+  .rotation-table td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .rotation-table tr:nth-child(even) td { background: var(--surface2); }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .time-badge {
+    background: rgba(0,229,255,0.1);
+    color: var(--accent);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: center;
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 2rem 0 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .code-final {
+    text-align: center;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 12px;
+  }
+
+  .code-word {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 3rem;
+    color: var(--accent);
+    letter-spacing: 12px;
+    text-shadow: 0 0 30px rgba(0,229,255,0.5);
+  }
+
+  .tip-box {
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    font-size: 12px;
+    color: #fde68a;
+  }
+
+  @media print {
+    body { background: white; color: black; padding: 1rem; }
+    .card { border: 1px solid #ccc; }
+    .task { border: 1px solid #ccc; }
+    .code-word { color: #0369a1; text-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🔐 Zachraňte školní server</h1>
+  <div class="subtitle">PRŮVODCE UČITELE // DIGITÁLNÍ ÚNIKOVÁ HRA // 4.–6. TŘÍDA</div>
+</div>
+
+<div class="story-box">
+  📢 <strong>Příběh pro děti:</strong> Školní server byl napaden záhadným hackerem. Zašifroval všechna data a zanechal sérii hádanek. Jediný způsob jak ho zastavit – vyřešit všechny úkoly a složit závěrečný kód odemknutí.
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">📋 Základní info</div>
+    <div class="timeline">
+      <div class="timeline-item"><span class="time-badge">VĚK</span> 9–12 let (4.–6. třída)</div>
+      <div class="timeline-item"><span class="time-badge">SKUPINY</span> 3–5 týmů po 4 dětech</div>
+      <div class="timeline-item"><span class="time-badge">BLOKY</span> 2× 90 minut s týdenní pauzou</div>
+      <div class="timeline-item"><span class="time-badge">ÚKOLY</span> 6 stanovišť, každé = 1 písmeno</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Cíl hry</div>
+    <p>Každý tým prochází 6 úkoly a za každý správně vyřešený dostane od učitele <strong>obálku s dalším zadáním</strong>. Za každý splněný úkol získají jedno písmeno. Na konci složí slovo <strong>PASSER</strong>, které zadají učiteli jako „kód odemknutí".</p>
+  </div>
+</div>
+
+<div class="section-title">⏱ Průběh bloku 1</div>
+<div class="card">
+  <div class="timeline">
+    <div class="timeline-item"><span class="time-badge">0–15 min</span> Uvedení příběhu, rozdělení do týmů, vysvětlení pravidel. Zdůraznit: k další obálce musíte přinést správnou odpověď učiteli.</div>
+    <div class="timeline-item"><span class="time-badge">15–75 min</span> Týmy plní úkoly 1–3. Učitel kontroluje odpovědi a vydává obálky.</div>
+    <div class="timeline-item"><span class="time-badge">75–90 min</span> Zastávka – každý tým řekne kde je, co bylo nejtěžší. Uložení rozdělaných prací (Scratch, WeDo).</div>
+  </div>
+</div>
+
+<div class="section-title">⏱ Průběh bloku 2</div>
+<div class="card">
+  <div class="timeline">
+    <div class="timeline-item"><span class="time-badge">0–10 min</span> Připomenutí příběhu, týmy navazují kde skončily.</div>
+    <div class="timeline-item"><span class="time-badge">10–65 min</span> Týmy plní úkoly 4–6 a závěrečný kód.</div>
+    <div class="timeline-item"><span class="time-badge">65–80 min</span> Týmy postupně „odemykají server" – přinášejí kód PASSER učiteli.</div>
+    <div class="timeline-item"><span class="time-badge">80–90 min</span> Reflexe: co bylo nejtěžší, co si pamatují z minulých hodin.</div>
+  </div>
+</div>
+
+<div class="section-title">🔄 Rotace startů (předcházení opisování)</div>
+<div class="card">
+  <table class="rotation-table">
+    <tr>
+      <th>TÝM</th><th>1. ÚKOL</th><th>2. ÚKOL</th><th>3. ÚKOL</th><th>4. ÚKOL</th><th>5. ÚKOL</th><th>6. ÚKOL</th>
+    </tr>
+    <tr><td>Tým 1</td><td>Úkol 1</td><td>Úkol 2</td><td>Úkol 3</td><td>Úkol 4</td><td>Úkol 5</td><td>Úkol 6</td></tr>
+    <tr><td>Tým 2</td><td>Úkol 3</td><td>Úkol 4</td><td>Úkol 5</td><td>Úkol 6</td><td>Úkol 1</td><td>Úkol 2</td></tr>
+    <tr><td>Tým 3</td><td>Úkol 5</td><td>Úkol 6</td><td>Úkol 1</td><td>Úkol 2</td><td>Úkol 3</td><td>Úkol 4</td></tr>
+    <tr><td>Tým 4</td><td>Úkol 2</td><td>Úkol 3</td><td>Úkol 4</td><td>Úkol 5</td><td>Úkol 6</td><td>Úkol 1</td></tr>
+    <tr><td>Tým 5</td><td>Úkol 4</td><td>Úkol 5</td><td>Úkol 6</td><td>Úkol 1</td><td>Úkol 2</td><td>Úkol 3</td></tr>
+  </table>
+</div>
+
+<div class="section-title">📦 Přehled úkolů a správných odpovědí</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 1</div>
+  <div class="task-header">
+    <div class="task-title">🔑 Hesla – seřaď od nejslabšího</div>
+    <span class="badge badge-paper">📄 PAPÍR</span>
+  </div>
+  <p>Seřadit 6 hesel od nejnebezpečnějšího po nejbezpečnější.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNÉ POŘADÍ</div>
+    <ol style="padding-left:1.2rem; margin-top:0.4rem;">
+      <li>123456 (nejslabší)</li><li>qwerty</li><li>pepa2010</li>
+      <li>Pes123</li><li>M0dráObloha!</li><li>Tr@ktor99#bezpecne (nejsilnější)</li>
+    </ol>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">P</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">První písmeno 3. nejhoršího hesla: <strong>pepa2010 → P</strong></div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 2</div>
+  <div class="task-header">
+    <div class="task-title">📧 Spam – poznej phishingový e-mail</div>
+    <span class="badge badge-ipad">📱 iPAD</span>
+  </div>
+  <p>Ze tří e-mailů identifikovat phishing a popsat alespoň 3 varovné znaky.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNÁ ODPOVĚĎ</div>
+    <p><strong>E-mail B</strong> je phishing. Varovné znaky: podezřelá doména (skola-login.xyz), urgence, výzva ke kliknutí, gramatické chyby, odkaz nevede na školní web.</p>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">A</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">Ověřit že mají alespoň 3 správné znaky → vydat písmeno A</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 3</div>
+  <div class="task-header">
+    <div class="task-title">👤 Osobní údaje – co nesdílet</div>
+    <span class="badge badge-laptop">💻 LAPTOP</span>
+  </div>
+  <p>Na falešném profilu označit červeně údaje které tam nesmí být.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNĚ ČERVENĚ</div>
+    <p>Přesná adresa, fotka obličeje, škola + třída, telefonní číslo rodiče = <strong>4 položky</strong></p>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">S</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">Součet červených položek = 4 → vydat písmeno S</div>
+  </div>
+</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 4</div>
+  <div class="task-header">
+    <div class="task-title">🐱 Scratch – oprav alarm</div>
+    <span class="badge badge-laptop">💻 LAPTOP</span>
+  </div>
+  <p>V připraveném Scratch projektu doplnit 2 chybějící bloky tak aby program fungoval.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNÁ ODPOVĚĎ</div>
+    <p>Blok <strong>„změň x o 10"</strong> uvnitř smyčky + blok <strong>„zahraj zvuk"</strong>. Program musí fungovat – postava přejede obrazovku a zahraje zvuk.</p>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">S</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">Učitel zkontroluje funkčnost → vydat písmeno S</div>
+  </div>
+  <div class="tip-box">💡 Tip: Scratch projekt připrav předem na sdíleném odkazu. Postačí projekt kde v sekci „když stisknu mezerník" chybí pohybový blok a zvukový blok.</div>
+</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 5</div>
+  <div class="task-header">
+    <div class="task-title">📱 Swift Playgrounds – odemkni serverovnu</div>
+    <span class="badge badge-ipad">📱 iPAD</span>
+  </div>
+  <p>Napsat kód v Swift Playgrounds aby postava prošla labyrintem k cíli.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNÁ ODPOVĚĎ</div>
+    <p>Funkční kód, postava dojde k cíli. Přesné řešení závisí na zvoleném levelu.</p>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">E</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">Učitel ověří funkčnost → vydat písmeno E</div>
+  </div>
+  <div class="tip-box">💡 Doporučený level: „Byte Learns to Code" nebo libovolný jednoduchý labyrint v sekci Playground.</div>
+</div>
+
+<div class="task">
+  <div class="task-number">ÚKOL 6</div>
+  <div class="task-header">
+    <div class="task-title">🤖 Lego WeDo – sestav alarm</div>
+    <span class="badge badge-lego">🧱 LEGO WEDO</span>
+  </div>
+  <p>Postavit z WeDo model alarmu – pohybový senzor detekuje přiblížení a spustí zvuk nebo světlo.</p>
+  <div class="answer-box">
+    <div class="answer-label">✅ SPRÁVNÁ ODPOVĚĎ</div>
+    <p>Funkční model který reaguje na přiblížení ruky nebo předmětu. Senzor → motor/zvuk/světlo v aplikaci WeDo.</p>
+    <div class="answer-label" style="margin-top:0.75rem;">🔐 KLÍČOVÉ PÍSMENO</div>
+    <div class="key-pill">R</div>
+    <div style="margin-top:0.4rem; font-size:12px; color: var(--muted);">Učitel ověří funkčnost modelu → vydat písmeno R</div>
+  </div>
+</div>
+
+<div class="code-final">
+  <div style="font-family:'Share Tech Mono',monospace; color:var(--muted); font-size:11px; letter-spacing:2px; margin-bottom:0.75rem;">ZÁVĚREČNÝ KÓD ODEMKNUTÍ SERVERU</div>
+  <div class="code-word">P · A · S · S · E · R</div>
+  <div style="color:var(--muted); font-size:12px; margin-top:0.75rem;">Tým přinese všech 6 písmen → složí slovo → zadá učiteli → SERVER ZACHRÁNĚN ✅</div>
+</div>
+
+<div class="tip-box" style="margin-top:1rem;">
+  💡 <strong>Organizační tipy:</strong> Vytiskni zadání každého úkolu do samostatné obálky. Každý tým označte číslem nebo barvou. Mej přehledový arch kde vidíš kdo je na jakém úkolu. Pokud tým rychle skončí, dej mu bonusový úkol: „Vymysli vlastní heslo podle pravidel silného hesla."
+</div>
+
+</body>
+</html>

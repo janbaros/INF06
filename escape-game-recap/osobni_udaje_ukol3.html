@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Falešný profil – Úkol 3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #e2e8f0;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    padding: 20px;
+    color: #1e293b;
+  }
+
+  .page-title {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 14px;
+    background: #064e3b;
+    color: white;
+    border-radius: 10px;
+  }
+
+  .page-title h1 { font-size: 1.2rem; font-weight: 800; }
+  .page-title p { font-size: 11px; color: #6ee7b7; margin-top: 4px; letter-spacing: 1px; }
+
+  .instruction {
+    background: #fefce8;
+    border: 2px solid #fde047;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #713f12;
+  }
+
+  .instruction strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dot-red { width: 16px; height: 16px; border-radius: 50%; background: #fee2e2; border: 2px solid #ef4444; }
+  .dot-green { width: 16px; height: 16px; border-radius: 50%; background: #dcfce7; border: 2px solid #22c55e; }
+
+  .profile-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .profile-top {
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    padding: 24px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid white;
+    background: #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .avatar-label {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #ef4444;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    border: 2px solid white;
+  }
+
+  .profile-name { color: white; }
+  .profile-name h2 { font-size: 1.3rem; font-weight: 800; }
+  .profile-name p { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+  .profile-body { padding: 16px 20px; }
+
+  .section-head {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .info-item:hover { background: #f8fafc; }
+
+  .info-item.selected-red {
+    background: #fee2e2;
+    border-color: #ef4444;
+  }
+
+  .info-item.selected-green {
+    background: #dcfce7;
+    border-color: #22c55e;
+  }
+
+  .info-icon { font-size: 1.1rem; margin-right: 8px; }
+  .info-label { color: #64748b; font-size: 12px; min-width: 110px; }
+  .info-value { font-weight: 600; font-size: 13px; flex: 1; }
+
+  .color-btn {
+    display: flex;
+    gap: 4px;
+    margin-left: 8px;
+  }
+
+  .cbtn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    transition: transform 0.1s;
+  }
+
+  .cbtn:hover { transform: scale(1.2); }
+  .cbtn-r { background: #ef4444; color: white; }
+  .cbtn-g { background: #22c55e; color: white; }
+
+  .score-box {
+    margin-top: 16px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+  }
+
+  .score-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ef4444;
+  }
+
+  .score-label { font-size: 11px; color: #64748b; }
+
+  .check-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .check-btn:hover { background: #1e293b; }
+
+  .result-msg {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+
+  .result-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .result-no { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+  @media print {
+    body { background: white; }
+    .check-btn, .color-btn { display: none; }
+    .info-item { border: 1px solid #e2e8f0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1>👤 ÚKOL 3 – Osobní údaje na profilu</h1>
+  <p>OZNAČ NEBEZPEČNÉ ÚDAJE ČERVENĚ, BEZPEČNÉ ZELENĚ</p>
+</div>
+
+<div class="instruction">
+  <strong>📋 Co dělat:</strong>
+  Klikni na každý řádek a zvol barvu:
+  🔴 = tento údaj tam NESMÍ být (nebezpečný!) &nbsp;|&nbsp;
+  🟢 = v pořádku, sdílet lze
+</div>
+
+<div class="profile-card">
+  <div class="profile-top">
+    <div class="avatar">
+      😊
+      <div class="avatar-label">📸</div>
+    </div>
+    <div class="profile-name">
+      <h2>Tomáš Novák</h2>
+      <p>@tomas_cool_2012 • Člen od: leden 2024</p>
+    </div>
+  </div>
+
+  <div class="profile-body">
+    <div class="section-head">Základní informace</div>
+
+    <div class="info-item" id="item-nick">
+      <span class="info-icon">🎮</span>
+      <span class="info-label">Přezdívka</span>
+      <span class="info-value">tomas_cool_2012</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-nick','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-nick','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-vek">
+      <span class="info-icon">🎂</span>
+      <span class="info-label">Věk</span>
+      <span class="info-value">11 let</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-vek','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-vek','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-adresa">
+      <span class="info-icon">🏠</span>
+      <span class="info-label">Adresa</span>
+      <span class="info-value">Lipová 14, Praha 4, 140 00</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-adresa','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-adresa','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-mesto">
+      <span class="info-icon">🌆</span>
+      <span class="info-label">Město</span>
+      <span class="info-value">Praha</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-mesto','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-mesto','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-foto">
+      <span class="info-icon">📸</span>
+      <span class="info-label">Profilová fotka</span>
+      <span class="info-value">Fotka obličeje (školní třídní foto)</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-foto','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-foto','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="section-head">Škola a kontakt</div>
+
+    <div class="info-item" id="item-skola">
+      <span class="info-icon">🏫</span>
+      <span class="info-label">Škola a třída</span>
+      <span class="info-value">ZŠ Masarykova, 5.B</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-skola','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-skola','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-tel">
+      <span class="info-icon">📱</span>
+      <span class="info-label">Tel. rodiče</span>
+      <span class="info-value">+420 603 112 334</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-tel','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-tel','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="section-head">Zájmy</div>
+
+    <div class="info-item" id="item-hobby">
+      <span class="info-icon">⚽</span>
+      <span class="info-label">Koníčky</span>
+      <span class="info-value">Fotbal, Minecraft, čtení</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-hobby','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-hobby','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="info-item" id="item-oblibene">
+      <span class="info-icon">🎬</span>
+      <span class="info-label">Oblíbený film</span>
+      <span class="info-value">Spider-Man: Homecoming</span>
+      <div class="color-btn">
+        <button class="cbtn cbtn-r" onclick="mark('item-oblibene','red')">✕</button>
+        <button class="cbtn cbtn-g" onclick="mark('item-oblibene','green')">✓</button>
+      </div>
+    </div>
+
+    <div class="score-box">
+      <div class="score-num" id="red-count">0</div>
+      <div class="score-label">nebezpečných údajů jsi označil/a červeně</div>
+    </div>
+
+    <button class="check-btn" onclick="checkAnswers()">✅ Zkontrolovat odpovědi</button>
+    <div class="result-msg" id="result-msg"></div>
+  </div>
+</div>
+
+<script>
+  const CORRECT_RED = ['item-adresa', 'item-foto', 'item-skola', 'item-tel'];
+  const CORRECT_GREEN = ['item-nick', 'item-vek', 'item-mesto', 'item-hobby', 'item-oblibene'];
+  const state = {};
+
+  function mark(id, color) {
+    state[id] = color;
+    const el = document.getElementById(id);
+    el.classList.remove('selected-red', 'selected-green');
+    el.classList.add(color === 'red' ? 'selected-red' : 'selected-green');
+    updateCount();
+  }
+
+  function updateCount() {
+    const reds = Object.values(state).filter(v => v === 'red').length;
+    document.getElementById('red-count').textContent = reds;
+  }
+
+  function checkAnswers() {
+    let correct = 0, total = 9;
+    [...CORRECT_RED, ...CORRECT_GREEN].forEach(id => {
+      const expected = CORRECT_RED.includes(id) ? 'red' : 'green';
+      if (state[id] === expected) correct++;
+    });
+    const msg = document.getElementById('result-msg');
+    msg.style.display = 'block';
+    if (correct === total) {
+      msg.className = 'result-msg result-ok';
+      msg.textContent = `🎉 Perfektní! Všech ${total} položek správně. Zavolej učitele!`;
+    } else {
+      msg.className = 'result-msg result-no';
+      msg.textContent = `Máš ${correct} z ${total} správně. Zkus to znovu!`;
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Scratch projekt – Návod pro učitele</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #1a1a2e; color: #e2e8f0; font-family: 'Exo 2', sans-serif; font-size: 14px; padding: 24px; line-height: 1.6; }
+  h1 { color: #fbbf24; font-size: 1.5rem; margin-bottom: 4px; }
+  .sub { color: #64748b; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2px; margin-bottom: 24px; }
+  .card { background: #16213e; border: 1px solid #1e3a5f; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 1rem; font-weight: 700; color: #fbbf24; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e3a5f; }
+  .step { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+  .step-num { background: #fbbf24; color: #0a0e1a; font-weight: 800; font-size: 12px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  code { font-family: 'Share Tech Mono', monospace; background: #0a0e1a; padding: 2px 6px; border-radius: 4px; color: #a3e635; font-size: 12px; }
+  .scratch-block { display: inline-block; padding: 6px 14px; border-radius: 6px; font-family: 'Share Tech Mono', monospace; font-size: 12px; font-weight: 700; margin: 3px; }
+  .block-event { background: #f59e0b; color: #0a0e1a; }
+  .block-motion { background: #3b82f6; color: white; }
+  .block-sound { background: #a855f7; color: white; }
+  .block-control { background: #f97316; color: white; }
+  .block-missing { background: #ef4444; color: white; border: 2px dashed #fca5a5; }
+  .script-box { background: #0a0e1a; border-radius: 8px; padding: 16px; margin: 12px 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .tip { background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #fde68a; margin-top: 8px; }
+  a { color: #60a5fa; }
+</style>
+</head>
+<body>
+
+<h1>🐱 Scratch – Úkol 4: Oprav alarm</h1>
+<div class="sub">NÁVOD PRO UČITELE // PŘÍPRAVA PROJEKTU</div>
+
+<div class="card">
+  <h2>📋 Co projekt dělá (správná verze)</h2>
+  <p>Když žák stiskne <strong>mezerník</strong>, postava (Sprite) se přesune na levý kraj obrazovky a plynule přejede na pravý kraj. Po přejetí zahraje zvukový efekt. Simuluje "alarm" – postava přebíhá přes obrazovku.</p>
+</div>
+
+<div class="card">
+  <h2>🧱 Správný kód (co má projekt dělat)</h2>
+  <div class="script-box">
+    <span class="scratch-block block-event">Když stisknuto [mezerník ▼]</span>
+    <span class="scratch-block block-motion">nastav x na (-220)</span>
+    <span class="scratch-block block-control">opakuj (44) krát</span>
+    <span style="margin-left:24px;"><span class="scratch-block block-motion">změň x o (10)</span></span>
+    <span class="scratch-block block-control">konec opakování</span>
+    <span class="scratch-block block-sound">zahraj zvuk [Alarm ▼] dokud neskončí</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>❌ Co v projektu chybí (verze pro děti)</h2>
+  <p style="margin-bottom:10px;">Tyto dva bloky záměrně vynech při vytváření projektu:</p>
+  <div class="script-box">
+    <span class="scratch-block block-event">Když stisknuto [mezerník ▼]</span>
+    <span class="scratch-block block-motion">nastav x na (-220)</span>
+    <span class="scratch-block block-control">opakuj (44) krát</span>
+    <span style="margin-left:24px; padding: 6px 14px; border: 2px dashed #ef4444; border-radius:6px; color:#ef4444; font-family:'Share Tech Mono',monospace; font-size:12px;">??? CHYBÍ BLOK 1 ???</span>
+    <span class="scratch-block block-control">konec opakování</span>
+    <span style="padding: 6px 14px; border: 2px dashed #ef4444; border-radius:6px; color:#ef4444; font-family:'Share Tech Mono',monospace; font-size:12px;">??? CHYBÍ BLOK 2 ???</span>
+  </div>
+  <p style="margin-top:10px; font-size:13px;">Chybějící bloky:</p>
+  <ul style="margin: 8px 0 0 20px; font-size:13px;">
+    <li><strong>Blok 1</strong> (v smyčce): <code>změň x o (10)</code> – pohybový blok</li>
+    <li><strong>Blok 2</strong> (za smyčkou): <code>zahraj zvuk [Alarm] dokud neskončí</code> – zvukový blok</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>🛠 Jak projekt vytvořit</h2>
+  <div class="step"><div class="step-num">1</div><div>Jdi na <a href="https://scratch.mit.edu" target="_blank">scratch.mit.edu</a> a přihlas se (nebo vytvoř nový projekt bez přihlášení).</div></div>
+  <div class="step"><div class="step-num">2</div><div>Vytvoř nový projekt. Ponech výchozí postavu (kočka) nebo vyber jinou.</div></div>
+  <div class="step"><div class="step-num">3</div><div>Přidej do projektu zvuk „Alarm" z knihovny zvuků (Zvuky → Přidat zvuk → hledat „alarm").</div></div>
+  <div class="step"><div class="step-num">4</div><div>Sestav kód <strong>BEZ</strong> dvou chybějících bloků (viz výše). Ulož projekt.</div></div>
+  <div class="step"><div class="step-num">5</div><div>Sdílej projekt a zkopíruj odkaz. Tento odkaz vlož do obálky pro tým.</div></div>
+  <div class="step"><div class="step-num">6</div><div>Ověř: při stisknutí mezerníku postava ani nepohybuje ani nezní (to je správně – projekt je "rozbitý").</div></div>
+  <div class="tip">💡 Tip: Pokud nemáš Scratch účet, použij <strong>„Vytvořit bez přihlášení"</strong> – projekt lze sdílet přes odkaz i bez účtu. Nebo projekt ulož jako soubor .sb3 a nahraj ho žákům přímo.</div>
+</div>
+
+<div class="card">
+  <h2>✅ Jak ověřit správnost</h2>
+  <p>Tým ti zavolá. Stiskni mezerník – postava musí:</p>
+  <ol style="margin: 8px 0 0 20px; font-size:13px;">
+    <li>Začít vlevo na obrazovce</li>
+    <li>Přejet plynule na pravou stranu</li>
+    <li>Po přejetí zahrát zvuk alarmu</li>
+  </ol>
+  <div class="tip">Pokud funguje → vydej obálku s písmenem <strong style="font-size:16px;">S</strong></div>
+</div>
+
+</body>
+</html>

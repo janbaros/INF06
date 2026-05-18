@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>Zachraňte školní server – Kartičky úkolů</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: white;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #1e293b;
+  }
+
+  .task-card {
+    width: 170mm;
+    min-height: 100mm;
+    margin: 8mm auto;
+    border: 2px solid #1e3a5f;
+    border-radius: 10px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+
+  .card-header {
+    padding: 10px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-header-t1 { background: #0f172a; color: white; }
+  .card-header-t2 { background: #0c4a6e; color: white; }
+  .card-header-t3 { background: #064e3b; color: white; }
+  .card-header-t4 { background: #1e1b4b; color: white; }
+  .card-header-t5 { background: #3b0764; color: white; }
+  .card-header-t6 { background: #7c2d12; color: white; }
+
+  .card-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    opacity: 0.7;
+    letter-spacing: 2px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .card-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    background: rgba(255,255,255,0.15);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .card-body {
+    padding: 14px 16px;
+  }
+
+  .story-line {
+    font-style: italic;
+    color: #475569;
+    font-size: 12px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .task-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: #64748b;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+
+  .answer-line {
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 10px;
+    min-height: 28px;
+    margin-bottom: 6px;
+    background: #f8fafc;
+  }
+
+  table.passwords {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+  }
+
+  table.passwords td {
+    border: 1px solid #e2e8f0;
+    padding: 6px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+  }
+
+  table.passwords td.num {
+    width: 30px;
+    text-align: center;
+    background: #f1f5f9;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 8px 0;
+  }
+
+  .profile-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .traffic-light {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid #cbd5e1;
+    flex-shrink: 0;
+  }
+
+  .hint-box {
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #713f12;
+  }
+
+  @media print {
+    body { padding: 0; }
+    .task-card { margin: 4mm auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ÚKOL 1: HESLA -->
+<div class="task-card">
+  <div class="card-header card-header-t1">
+    <div>
+      <div class="card-num">ÚKOL 1 / 6</div>
+      <div class="card-title">🔑 Seřaď hesla</div>
+    </div>
+    <span class="card-badge">📄 PAPÍR</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker použil jedno z těchto hesel k napadení serveru. Pomoz nám zjistit které – seřaď hesla od nejnebezpečnějšího (nejslabšího) po nejbezpečnější.</div>
+    <div class="task-label">Seřaď hesla – napiš číslo 1–6 do políčka (1 = nejhorší)</div>
+    <table class="passwords">
+      <tr><td class="num"></td><td>123456</td></tr>
+      <tr><td class="num"></td><td>pepa2010</td></tr>
+      <tr><td class="num"></td><td>Pes123</td></tr>
+      <tr><td class="num"></td><td>M0dráObloha!</td></tr>
+      <tr><td class="num"></td><td>qwerty</td></tr>
+      <tr><td class="num"></td><td>Tr@ktor99#bezpecne</td></tr>
+    </table>
+    <div class="task-label">Napiš: proč je nejsilnější heslo bezpečné?</div>
+    <div class="answer-line"></div>
+    <div class="hint-box">✅ Správnou odpověď ověří učitel a vydá vám obálku s dalším úkolem.</div>
+  </div>
+</div>
+
+<!-- ÚKOL 2: SPAM -->
+<div class="task-card">
+  <div class="card-header card-header-t2">
+    <div>
+      <div class="card-num">ÚKOL 2 / 6</div>
+      <div class="card-title">📧 Odhal phishing</div>
+    </div>
+    <span class="card-badge">📱 iPAD – soubor „emaily.pdf"</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker se pokusil získat přístup přes falešný e-mail. Otevřete na iPadu soubor „emaily.pdf" – jsou tam 3 e-maily. Jeden z nich je phishing!</div>
+    <div class="task-label">Který e-mail je phishing? (zakroužkuj)</div>
+    <div style="display:flex; gap: 12px; margin: 6px 0 10px;">
+      <div style="border:2px solid #e2e8f0; border-radius:6px; padding:6px 20px; font-weight:700;">E-mail A</div>
+      <div style="border:2px solid #e2e8f0; border-radius:6px; padding:6px 20px; font-weight:700;">E-mail B</div>
+      <div style="border:2px solid #e2e8f0; border-radius:6px; padding:6px 20px; font-weight:700;">E-mail C</div>
+    </div>
+    <div class="task-label">Napiš 3 věci, které tě varovaly:</div>
+    <div class="answer-line">1.</div>
+    <div class="answer-line">2.</div>
+    <div class="answer-line">3.</div>
+    <div class="hint-box">✅ Přineste odpovědi učiteli ke kontrole.</div>
+  </div>
+</div>
+
+<!-- ÚKOL 3: OSOBNÍ ÚDAJE -->
+<div class="task-card">
+  <div class="card-header card-header-t3">
+    <div>
+      <div class="card-num">ÚKOL 3 / 6</div>
+      <div class="card-title">👤 Osobní údaje</div>
+    </div>
+    <span class="card-badge">💻 LAPTOP – Canva / Slides</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker vytvořil falešný profil a sdílel příliš mnoho informací. Otevřete na laptopu odkaz z obálky – uvidíte profil. Označte nebezpečné údaje červeně!</div>
+    <div class="task-label">Co musíš udělat:</div>
+    <ol style="padding-left: 1.2rem; margin: 6px 0 10px; font-size: 13px;">
+      <li>Otevři odkaz z obálky</li>
+      <li>Červeně označ údaje které tam NESMÍ být</li>
+      <li>Zeleně označ ty co jsou v pořádku</li>
+    </ol>
+    <div class="task-label">Kolik nebezpečných údajů jsi našel/a?</div>
+    <div class="answer-line"></div>
+    <div class="task-label">Proč jsou nebezpečné? (krátce)</div>
+    <div class="answer-line"></div>
+    <div class="hint-box">✅ Přineste odpověď + ukažte označený profil učiteli.</div>
+  </div>
+</div>
+
+<!-- ÚKOL 4: SCRATCH -->
+<div class="task-card">
+  <div class="card-header card-header-t4">
+    <div>
+      <div class="card-num">ÚKOL 4 / 6</div>
+      <div class="card-title">🐱 Oprav alarm ve Scratchi</div>
+    </div>
+    <span class="card-badge">💻 LAPTOP – Scratch</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker rozbil školní alarm. Program existuje, ale nefunguje – chybí v něm 2 bloky. Oprav ho!</div>
+    <div class="task-label">Co musíš udělat:</div>
+    <ol style="padding-left: 1.2rem; margin: 6px 0 10px; font-size: 13px;">
+      <li>Otevři Scratch projekt z odkazu v obálce</li>
+      <li>Stiskni mezerník – co se stane? Co chybí?</li>
+      <li>Najdi a přidej chybějící 2 bloky</li>
+      <li>Alarm musí fungovat: postava přejede přes obrazovku + zahraje zvuk</li>
+    </ol>
+    <div class="task-label">Které bloky jsi přidal/a?</div>
+    <div class="answer-line">Blok 1:</div>
+    <div class="answer-line">Blok 2:</div>
+    <div class="hint-box">✅ Zavolej učitele, předveď funkční alarm.</div>
+  </div>
+</div>
+
+<!-- ÚKOL 5: SWIFT -->
+<div class="task-card">
+  <div class="card-header card-header-t5">
+    <div>
+      <div class="card-num">ÚKOL 5 / 6</div>
+      <div class="card-title">📱 Swift: Odemkni serverovnu</div>
+    </div>
+    <span class="card-badge">📱 iPAD – Swift Playgrounds</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker zamknul dveře serverovny. Postava musí dojít k serveru – ale cesta je zamčená. Napiš příkazy aby postava prošla labyrintem a otevřela dveře!</div>
+    <div class="task-label">Co musíš udělat:</div>
+    <ol style="padding-left: 1.2rem; margin: 6px 0 10px; font-size: 13px;">
+      <li>Otevři Swift Playgrounds na iPadu</li>
+      <li>Načti level který vám ukázal učitel</li>
+      <li>Napiš kód – postava musí dojít přesně k cíli</li>
+      <li>Spusť a zkontroluj zda funguje</li>
+    </ol>
+    <div class="task-label">Kolik příkazů (řádků kódu) jste použili?</div>
+    <div class="answer-line"></div>
+    <div class="task-label">Zkusili jste to zkrátit? Jak?</div>
+    <div class="answer-line"></div>
+    <div class="hint-box">✅ Zavolej učitele, ukažte funkční řešení na iPadu.</div>
+  </div>
+</div>
+
+<!-- ÚKOL 6: LEGO WEDO -->
+<div class="task-card">
+  <div class="card-header card-header-t6">
+    <div>
+      <div class="card-num">ÚKOL 6 / 6</div>
+      <div class="card-title">🤖 Lego WeDo: Postav alarm</div>
+    </div>
+    <span class="card-badge">🧱 LEGO WEDO</span>
+  </div>
+  <div class="card-body">
+    <div class="story-line">Hacker nastavil fyzickou past před serverem. Sestrojte alarm – když se někdo přiblíží k „serveru" (krabička uprostřed stolu), WeDo to detekuje a spustí výstrahu!</div>
+    <div class="task-label">Co musíš udělat:</div>
+    <ol style="padding-left: 1.2rem; margin: 6px 0 10px; font-size: 13px;">
+      <li>Vezměte WeDo stavebnici a tablet</li>
+      <li>Sestavte model s pohybovým senzorem</li>
+      <li>V aplikaci WeDo naprogramujte: senzor detekuje přiblížení → spustí zvuk nebo světlo</li>
+      <li>Otestujte: přibliž ruku – reaguje?</li>
+    </ol>
+    <div class="task-label">Jak jste naprogramovali reakci alarmu?</div>
+    <div class="answer-line"></div>
+    <div class="task-label">Co by šlo vylepšit?</div>
+    <div class="answer-line"></div>
+    <div class="hint-box">✅ Zavolej učitele – předveď funkční alarm živě!</div>
+  </div>
+</div>
+
+</body>
+</html>

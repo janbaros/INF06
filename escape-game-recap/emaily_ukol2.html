@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>E-maily – Úkol 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f1f5f9;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 13px;
+    padding: 20px;
+    color: #1e293b;
+  }
+
+  .page-title {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #0f172a;
+    color: white;
+    border-radius: 10px;
+  }
+
+  .page-title h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .page-title p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
+  .email-card {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .email-label {
+    padding: 8px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .label-a { background: #dbeafe; color: #1e40af; border-bottom: 1px solid #bfdbfe; }
+  .label-b { background: #fee2e2; color: #991b1b; border-bottom: 1px solid #fecaca; }
+  .label-c { background: #dcfce7; color: #166534; border-bottom: 1px solid #bbf7d0; }
+
+  .email-meta {
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid #f1f5f9;
+    background: #fafafa;
+  }
+
+  .meta-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  .meta-key {
+    color: #64748b;
+    font-weight: 600;
+    min-width: 60px;
+  }
+
+  .meta-val {
+    color: #334155;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+  }
+
+  .subject-line {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 10px 16px 0;
+  }
+
+  .email-body {
+    padding: 12px 16px 16px;
+    line-height: 1.7;
+    color: #334155;
+    font-size: 13px;
+  }
+
+  .email-body p { margin-bottom: 8px; }
+
+  .link-fake {
+    color: #2563eb;
+    text-decoration: underline;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+  }
+
+  .btn-fake {
+    display: inline-block;
+    background: #dc2626;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 700;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+
+  .btn-real {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 700;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+
+  .sig { color: #64748b; font-size: 12px; margin-top: 12px; border-top: 1px solid #f1f5f9; padding-top: 8px; }
+
+  .warning-note {
+    background: #fef3c7;
+    border: 1px solid #fde047;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 16px;
+    font-size: 11px;
+    color: #92400e;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .email-card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">
+  <h1>📧 ÚKOL 2 – Odhal phishingový e-mail</h1>
+  <p>PŘEČTI VŠECHNY TŘI E-MAILY // JEDEN Z NICH JE PODVOD</p>
+</div>
+
+<!-- E-MAIL A -->
+<div class="email-card">
+  <div class="email-label label-a">✉️ E-MAIL A</div>
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-key">Od:</span><span class="meta-val">reditel@zsmasarykova.cz</span></div>
+    <div class="meta-row"><span class="meta-key">Komu:</span><span class="meta-val">zaci@zsmasarykova.cz</span></div>
+    <div class="meta-row"><span class="meta-key">Datum:</span><span class="meta-val">Pondělí 12. 5. 2025, 8:14</span></div>
+  </div>
+  <div class="subject-line">Připomenutí: školní výlet 20. 5. – potvrzení účasti</div>
+  <div class="email-body">
+    <p>Milí žáci a rodiče,</p>
+    <p>rádi bychom vám připomněli, že školní výlet do Prahy se koná v úterý 20. května. Prosíme, abyste do pátku 16. května potvrdili účast třídnímu učiteli osobně nebo e-mailem.</p>
+    <p>Sraz je v 7:45 před školou. Vezměte s sebou: svačinu, pití, příp. pláštěnku.</p>
+    <p>V případě dotazů se obraťte na třídního učitele.</p>
+    <div class="sig">S pozdravem,<br>Mgr. Jana Nováková, ředitelka školy<br>ZŠ Masarykova, Praha</div>
+  </div>
+</div>
+
+<!-- E-MAIL B (PHISHING) -->
+<div class="email-card">
+  <div class="email-label label-b">⚠️ E-MAIL B</div>
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-key">Od:</span><span class="meta-val">admin@skola-login.xyz</span></div>
+    <div class="meta-row"><span class="meta-key">Komu:</span><span class="meta-val">zak@zsmasarykova.cz</span></div>
+    <div class="meta-row"><span class="meta-key">Datum:</span><span class="meta-val">Pondělí 12. 5. 2025, 2:33</span></div>
+  </div>
+  <div class="subject-line">⚠️ URGENTNÍ: Vaše heslo vyprší za 24 hodin!</div>
+  <div class="email-body">
+    <p>Vázený uzivateli,</p>
+    <p>Váše školni heslo vyprsi za <strong>24 HODIN</strong>. Pokud heslo neobnovite, ztratite přistup ke všem školnim systémum a znamkám!!!</p>
+    <p>Pro okamžite obnovení klikněte na tlačitko níže a zadejte Váše staré heslo:</p>
+    <div><span class="btn-fake">🔓 OBNOVIT HESLO IHNED</span></div>
+    <p style="font-size:11px; color:#64748b;">Odkaz: <span class="link-fake">http://skola-login.xyz/heslo?reset=true&id=8872</span></p>
+    <p>Pokud nejednate do 24 hodin, Váš účet bude SMAZÁN.</p>
+    <div class="sig">Školní IT podpora<br>Automatická zpráva – neodpovídejte</div>
+  </div>
+  <div class="warning-note">🔍 POZOR: Najdi v tomto e-mailu co nejvíce varovných příznaků. Napiš je do odpovědního listu.</div>
+</div>
+
+<!-- E-MAIL C -->
+<div class="email-card">
+  <div class="email-label label-c">✉️ E-MAIL C</div>
+  <div class="email-meta">
+    <div class="meta-row"><span class="meta-key">Od:</span><span class="meta-val">objednavky@knihy-online.cz</span></div>
+    <div class="meta-row"><span class="meta-key">Komu:</span><span class="meta-val">novak.petr@email.cz</span></div>
+    <div class="meta-row"><span class="meta-key">Datum:</span><span class="meta-val">Neděle 11. 5. 2025, 15:02</span></div>
+  </div>
+  <div class="subject-line">Potvrzení objednávky č. 47821 – Knihy Online</div>
+  <div class="email-body">
+    <p>Dobrý den,</p>
+    <p>děkujeme za vaši objednávku. Níže najdete souhrn:</p>
+    <p>
+      📦 <strong>Položka:</strong> Harry Potter a Kámen mudrců (paperback)<br>
+      💰 <strong>Cena:</strong> 249 Kč<br>
+      🚚 <strong>Doručení:</strong> 3–5 pracovních dní na adresu v objednávce
+    </p>
+    <p>Sledovat zásilku můžete na našem webu po přihlášení do svého účtu.</p>
+    <div><span class="btn-real">📦 Sledovat zásilku</span></div>
+    <div class="sig">Tým Knihy Online<br>knihy-online.cz | podpora@knihy-online.cz</div>
+  </div>
+</div>
+
+</body>
+</html>
