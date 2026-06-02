@@ -1,0 +1,13 @@
+{
+  "name": "typing-race",
+  "version": "1.0.0",
+  "description": "Závodní psaní na klávesnici pro třídu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}

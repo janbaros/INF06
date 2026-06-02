@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 Kód Vesmíru</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #030818; color: #b0ccff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  min-height: 100vh; overflow-x: hidden;
+}
+
+#stars-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* ── Screens ────────────────────────────────────────────────────── */
+.scr { position: relative; z-index: 1; min-height: 100vh; display: none; }
+.scr.active { display: flex; flex-direction: column; }
+.scr-center { align-items: center; justify-content: center; padding: 24px; }
+
+/* ── Shared card ────────────────────────────────────────────────── */
+.card {
+  background: rgba(5,12,35,0.97);
+  border: 1px solid rgba(0,180,255,0.18);
+  border-radius: 22px; padding: 44px 40px;
+}
+
+/* ── Intro ──────────────────────────────────────────────────────── */
+.intro-card { max-width: 470px; width: 100%; text-align: center; }
+.intro-rocket { font-size: 60px; display: block; margin-bottom: 14px;
+  filter: drop-shadow(0 0 20px rgba(0,180,255,.5)); }
+.intro-title { font-size: 36px; font-weight: 800; color: #00d4ff; margin-bottom: 4px;
+  text-shadow: 0 0 30px rgba(0,212,255,.5); }
+.intro-sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: #2a4a7a; margin-bottom: 24px; }
+.intro-story { font-size: 13px; line-height: 1.8; color: #7a9ac8; margin-bottom: 28px;
+  padding: 14px 16px; background: rgba(0,25,70,.5);
+  border-left: 3px solid rgba(0,180,255,.25); border-radius: 0 10px 10px 0; text-align: left; }
+.intro-story strong { color: #00d4ff; }
+.field-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: #2a4a7a; margin-bottom: 8px; }
+.text-input {
+  width: 100%; background: rgba(0,20,60,.9);
+  border: 2px solid rgba(0,180,255,.22); border-radius: 11px;
+  padding: 12px 16px; font-size: 16px; color: #b0ccff;
+  outline: none; text-align: center; font-family: inherit;
+  margin-bottom: 14px; transition: border-color .2s, box-shadow .2s;
+}
+.text-input:focus { border-color: #00d4ff; box-shadow: 0 0 0 3px rgba(0,212,255,.12); }
+.btn-launch {
+  width: 100%; padding: 14px; border: none; border-radius: 11px;
+  background: linear-gradient(135deg, #0055cc, #00aaff);
+  color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,120,255,.35);
+  transition: opacity .15s, transform .1s;
+}
+.btn-launch:hover:not(:disabled) { opacity: .9; transform: translateY(-2px); }
+.btn-launch:disabled { opacity: .35; cursor: default; transform: none; }
+
+/* ── Player chip ────────────────────────────────────────────────── */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  margin: 16px 0; min-height: 36px; }
+.pchip { display: flex; align-items: center; gap: 7px; padding: 7px 14px;
+  background: rgba(0,30,80,.7); border: 1px solid rgba(0,180,255,.18);
+  border-radius: 99px; font-size: 13px; font-weight: 500; }
+.pchip-dot { width: 8px; height: 8px; border-radius: 50%; background: #11bb55;
+  box-shadow: 0 0 6px #11bb55; flex-shrink: 0; }
+.pchip-dot.me { background: #00d4ff; box-shadow: 0 0 6px #00d4ff; }
+
+/* ── Student lobby ──────────────────────────────────────────────── */
+.student-lobby-card { max-width: 480px; width: 100%; text-align: center; }
+.lb-title { font-size: 22px; font-weight: 700; color: #00d4ff; margin-bottom: 6px; }
+.lb-name-tag { display: inline-block; padding: 4px 14px;
+  background: rgba(0,30,80,.7); border: 1px solid rgba(0,180,255,.2);
+  border-radius: 99px; font-size: 13px; margin-bottom: 24px; }
+.lb-name-tag span { color: #00d4ff; font-weight: 600; }
+.lb-section-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: #2a4a7a; margin-bottom: 12px; }
+.waiting-pulse { display: flex; gap: 7px; justify-content: center; margin-top: 24px; }
+.waiting-pulse span { width: 9px; height: 9px; border-radius: 50%; background: #00d4ff;
+  animation: wpulse .9s ease-in-out infinite; }
+.waiting-pulse span:nth-child(2) { animation-delay: .18s; }
+.waiting-pulse span:nth-child(3) { animation-delay: .36s; }
+@keyframes wpulse {
+  0%,100% { transform: translateY(0); opacity: .3; }
+  50%      { transform: translateY(-7px); opacity: 1; }
+}
+.lb-wait-msg { font-size: 13px; color: #3a5a8a; margin-top: 16px; }
+
+/* ── Host lobby ─────────────────────────────────────────────────── */
+#scr-lobby-host { padding: 40px 20px; align-items: center; }
+.host-lobby-card { max-width: 620px; width: 100%; }
+.host-title { font-size: 22px; font-weight: 700; color: #00d4ff; margin-bottom: 4px; }
+.host-sub   { font-size: 13px; color: #3a6aaa; margin-bottom: 24px; }
+.host-count { font-size: 13px; color: #4a7aaa; margin-bottom: 12px; }
+.host-count strong { color: #00d4ff; }
+.players-box {
+  min-height: 80px; background: rgba(0,15,50,.6);
+  border: 1px solid rgba(0,180,255,.12); border-radius: 14px;
+  padding: 16px; margin-bottom: 20px;
+}
+.no-players-msg { text-align: center; color: #1e3460; padding: 16px; font-size: 13px; }
+.host-player-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; background: rgba(0,20,60,.5); border-radius: 8px;
+  margin-bottom: 8px; border: 1px solid rgba(0,180,255,.08);
+}
+.host-player-row:last-child { margin-bottom: 0; }
+.host-player-name { flex: 1; font-size: 14px; font-weight: 600; color: #b0ccff; }
+.host-bonus-label { font-size: 11px; color: #4a7aaa; text-transform: uppercase; letter-spacing: 1px; }
+.host-bonus-controls { display: flex; align-items: center; gap: 6px; }
+.host-bonus-btn {
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(0,180,255,.2);
+  background: rgba(0,30,80,.6); color: #00d4ff; font-size: 16px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background .2s, border-color .2s;
+}
+.host-bonus-btn:hover { background: rgba(0,50,120,.8); border-color: rgba(0,180,255,.4); }
+.host-bonus-value {
+  min-width: 50px; text-align: center; font-family: 'Courier New', monospace;
+  font-size: 13px; font-weight: 700; color: #ffaa00;
+}
+.host-bonus-value.positive { color: #00ff88; }
+.host-bonus-value.negative { color: #ff6677; }
+.btn-start {
+  width: 100%; padding: 16px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #005522, #00aa44);
+  color: #fff; font-size: 17px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 4px 24px rgba(0,180,80,.3); letter-spacing: .5px;
+  transition: opacity .15s, transform .1s;
+}
+.btn-start:hover:not(:disabled) { opacity: .9; transform: translateY(-2px); }
+.btn-start:disabled { opacity: .3; cursor: default; transform: none; }
+.btn-reset-sm {
+  margin-top: 12px; padding: 9px 18px;
+  background: rgba(180,30,30,.15); border: 1px solid rgba(180,30,30,.25);
+  border-radius: 8px; color: #ff6677; font-size: 13px; cursor: pointer;
+  transition: background .2s;
+}
+.btn-reset-sm:hover { background: rgba(180,30,30,.3); }
+
+/* ── Host live view ─────────────────────────────────────────────── */
+#scr-host-live { padding-top: 56px; }
+#live-header {
+  position: fixed; top: 0; left: 0; right: 0; height: 50px;
+  background: rgba(3,8,24,.97); border-bottom: 1px solid rgba(0,180,255,.15);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px; z-index: 20;
+}
+.live-logo { font-size: 14px; font-weight: 700; color: #00d4ff; }
+.live-progress-label { font-size: 12px; color: #3a6aaa; }
+.live-progress-label strong { color: #00d4ff; }
+.live-sep { flex: 1; }
+
+.live-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+.live-section-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: #2a4a7a; margin-bottom: 14px; }
+
+.live-player-row { display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid rgba(0,180,255,.07); }
+.live-player-row:last-child { border-bottom: none; }
+.live-pname { min-width: 110px; max-width: 110px; font-size: 14px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-track { flex: 1; background: rgba(0,20,60,.6); border-radius: 99px;
+  height: 22px; overflow: hidden; }
+.live-bar { height: 100%; border-radius: 99px; min-width: 8px;
+  background: linear-gradient(90deg, #004fcc, #00aaff);
+  transition: width .4s; }
+.live-bar.done { background: linear-gradient(90deg, #005522, #00aa44); }
+.live-sys-count { font-size: 12px; font-family: 'Courier New', monospace;
+  color: #00d4ff; min-width: 32px; text-align: right; }
+.live-rating { font-size: 16px; min-width: 28px; }
+
+.lb-row { display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 10px; margin-bottom: 4px;
+  background: rgba(0,15,50,.5); }
+.lb-row:first-child { background: rgba(0,30,80,.7); border: 1px solid rgba(0,180,255,.15); }
+.lb-rank { font-size: 18px; min-width: 28px; }
+.lb-name { flex: 1; font-weight: 600; font-size: 14px; }
+.lb-rating-txt { font-size: 13px; color: #ffaa00; }
+.lb-time-txt { font-size: 13px; font-family: 'Courier New', monospace; color: #00d4ff; }
+.lb-hints-txt { font-size: 12px; color: #3a6aaa; }
+.lb-empty-msg { text-align: center; color: #1e3460; padding: 24px; font-size: 13px; }
+
+/* ── Game header ─────────────────────────────────────────────────── */
+#game-header {
+  position: fixed; top: 0; left: 0; right: 0; height: 50px;
+  background: rgba(3,8,24,.97); border-bottom: 1px solid rgba(0,180,255,.15);
+  display: flex; align-items: center; padding: 0 20px; gap: 14px; z-index: 20;
+}
+.hdr-logo { font-size: 14px; font-weight: 700; color: #00d4ff; white-space: nowrap; }
+.hdr-sep  { flex: 1; }
+.hdr-pill { display: flex; align-items: center; gap: 6px;
+  background: rgba(0,30,80,.8); border: 1px solid rgba(0,180,255,.15);
+  border-radius: 99px; padding: 5px 12px; font-size: 13px; }
+.hdr-pill span { font-weight: 600; color: #00d4ff; }
+.hdr-hints-pill { border-color: rgba(255,170,0,.2); }
+.hdr-hints-pill span { color: #ffaa00; }
+
+/* ── Game layout ─────────────────────────────────────────────────── */
+#scr-game { padding-top: 50px; }
+.game-layout { display: grid; grid-template-columns: 310px 1fr; min-height: calc(100vh - 50px); }
+
+.ship-panel {
+  background: rgba(4,10,28,.8); border-right: 1px solid rgba(0,180,255,.1);
+  display: flex; flex-direction: column; align-items: center; padding: 20px 10px; overflow-y: auto;
+}
+#ship-svg { width: 100%; max-height: 330px; }
+
+.eng-glow { animation: eng-pulse 2.4s ease-in-out infinite; }
+@keyframes eng-pulse { 0%,100% { opacity:.85; } 50% { opacity:.3; } }
+
+.sys-dot circle { transition: fill .4s, stroke .4s; }
+.sys-dot.inactive circle { fill: #111e36; stroke: #1e3460; }
+.sys-dot.active   circle { fill: #991122; stroke: #ff2233; }
+.sys-dot.done     circle { fill: #0d4422; stroke: #11bb55; }
+.sys-dot.active { animation: sdot-pulse 1.4s ease-in-out infinite; }
+@keyframes sdot-pulse {
+  0%,100% { filter: drop-shadow(0 0 5px #ff2233); }
+  50%      { filter: drop-shadow(0 0 14px #ff2233); }
+}
+
+.sys-list { width: 100%; margin-top: 14px; }
+.sys-item { display: flex; align-items: center; gap: 7px;
+  padding: 5px 7px; border-radius: 7px; font-size: 12px; transition: background .3s; }
+.sys-item.active { background: rgba(180,0,30,.15); }
+.sys-item.done   { background: rgba(0,180,80,.1); }
+.sitem-dot { width: 7px; height: 7px; border-radius: 50%; background: #1e3060;
+  flex-shrink: 0; transition: background .4s; }
+.sys-item.active .sitem-dot { background: #ff2233; box-shadow: 0 0 5px #ff2233; }
+.sys-item.done   .sitem-dot { background: #11bb55; box-shadow: 0 0 5px #11bb55; }
+.sitem-name { flex: 1; color: #4a6a9a; transition: color .3s; }
+.sys-item.active .sitem-name { color: #ffaaaa; }
+.sys-item.done   .sitem-name { color: #44cc88; }
+.sitem-char { font-family: 'Courier New', monospace; font-size: 13px; font-weight: 700;
+  width: 20px; text-align: center; color: #2a4070; transition: color .3s; }
+.sys-item.active .sitem-char { color: #ff4455; }
+.sys-item.done   .sitem-char { color: #22cc66; }
+
+/* ── Challenge panel ─────────────────────────────────────────────── */
+.challenge-panel { display: flex; flex-direction: column; justify-content: center;
+  padding: 28px 44px; max-width: 600px; margin: 0 auto; width: 100%; }
+
+.sys-status-badge { display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 99px; font-size: 11px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 24px; width: fit-content; }
+.sys-status-badge.broken { background: rgba(200,20,40,.15); color: #ff4455; border: 1px solid rgba(200,20,40,.35); }
+.sys-status-badge.fixed  { background: rgba(0,180,80,.15);  color: #22dd77; border: 1px solid rgba(0,180,80,.35); }
+
+.char-display-area { text-align: center; margin-bottom: 20px; }
+.char-big {
+  font-family: 'Courier New', monospace; font-size: 108px; font-weight: 800;
+  color: #00d4ff; line-height: 1.05; display: block;
+  text-shadow: 0 0 24px #00d4ff, 0 0 50px rgba(0,212,255,.4);
+  user-select: none; -webkit-user-select: none; transition: color .3s, text-shadow .3s;
+}
+.char-big.success { color: #00ff88; text-shadow: 0 0 24px #00ff88, 0 0 50px rgba(0,255,136,.4); }
+.char-name-disp { font-size: 17px; color: #4a7aaa; font-family: 'Courier New', monospace;
+  margin-top: 6px; user-select: none; }
+
+.story-text { font-size: 13px; line-height: 1.8; color: #7a9ac8; margin-bottom: 22px;
+  padding: 12px 16px; background: rgba(0,20,60,.5);
+  border-left: 3px solid rgba(0,180,255,.22); border-radius: 0 10px 10px 0; }
+
+.input-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: #2a4a7a; margin-bottom: 7px; }
+.char-input {
+  width: 100%; background: rgba(0,20,60,.9);
+  border: 2px solid rgba(0,180,255,.2); border-radius: 11px;
+  padding: 13px 18px; font-size: 19px; font-family: 'Courier New', monospace;
+  color: #00d4ff; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.char-input:focus { border-color: rgba(0,180,255,.5); box-shadow: 0 0 0 3px rgba(0,180,255,.1); }
+.char-input.error   { border-color: #ff2233 !important; box-shadow: 0 0 0 3px rgba(255,34,51,.15) !important; animation: shake .3s; }
+.char-input.success { border-color: #00ff88 !important; box-shadow: 0 0 0 3px rgba(0,255,136,.15) !important; }
+.char-input:disabled { opacity: .45; }
+@keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-9px); } 75% { transform:translateX(9px); } }
+
+.hint-box { display: none; margin-top: 12px; background: rgba(255,160,0,.08);
+  border: 1px solid rgba(255,160,0,.25); border-radius: 10px; padding: 12px 16px; animation: fadeup .5s; }
+@keyframes fadeup { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.hint-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #aa7700; margin-bottom: 4px; }
+.hint-keys  { font-family: 'Courier New', monospace; font-size: 17px; font-weight: 700; color: #ffaa00; text-shadow: 0 0 12px rgba(255,170,0,.4); }
+
+.progress-bar-wrap { display: flex; gap: 5px; align-items: center; margin-top: 20px; }
+.prog-dot { height: 5px; border-radius: 3px; flex: 1; background: #111e36; transition: background .3s; }
+.prog-dot.done   { background: #11bb55; }
+.prog-dot.active { background: #ff2233; box-shadow: 0 0 5px #ff2233; animation: blink-bar 1.2s infinite; }
+@keyframes blink-bar { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+
+/* ── Finish ──────────────────────────────────────────────────────── */
+.finish-card { max-width: 500px; width: 100%; text-align: center; }
+.finish-ship { font-size: 54px; margin-bottom: 8px; animation: launch 2s ease-out forwards; }
+@keyframes launch { 0% { transform:translateY(0); } 60% { transform:translateY(-12px); } 100% { transform:translateY(-6px); } }
+.finish-title { font-size: 26px; font-weight: 800; color: #00d4ff; margin-bottom: 4px; }
+.finish-sub   { font-size: 13px; color: #3a6aaa; margin-bottom: 24px; }
+.score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.score-box { background: rgba(0,20,60,.6); border: 1px solid rgba(0,180,255,.15); border-radius: 12px; padding: 14px; }
+.score-val { font-size: 24px; font-weight: 700; color: #00d4ff; font-family: 'Courier New', monospace; }
+.score-lbl { font-size: 11px; color: #3a6aaa; margin-top: 2px; }
+.rating-box { background: rgba(0,25,70,.6); border: 1px solid rgba(0,180,255,.18); border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+.rating-icon  { font-size: 38px; margin-bottom: 5px; }
+.rating-label { font-size: 20px; font-weight: 700; color: #00d4ff; }
+.rating-sub   { font-size: 12px; color: #3a6aaa; margin-top: 3px; }
+.btn-again { width: 100%; padding: 12px; border: 1px solid rgba(0,180,255,.22); border-radius: 11px;
+  background: rgba(0,25,70,.7); color: #00d4ff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s; }
+.btn-again:hover { background: rgba(0,45,110,.7); }
+
+/* ── Countdown overlay ──────────────────────────────────────────── */
+#countdown-overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(2,6,20,.93); align-items: center; justify-content: center; flex-direction: column;
+}
+#countdown-overlay.show { display: flex; }
+#countdown-num {
+  font-size: 150px; font-weight: 900; color: #00d4ff; line-height: 1;
+  text-shadow: 0 0 40px #00d4ff, 0 0 80px rgba(0,212,255,.3);
+  animation: cdown-pop .45s;
+}
+@keyframes cdown-pop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#countdown-sub { font-size: 18px; color: #2a4a7a; margin-top: 18px; letter-spacing: 3px; text-transform: uppercase; }
+
+/* ── Repair flash ────────────────────────────────────────────────── */
+.repair-flash { position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background: rgba(0,255,136,.1); animation: rflash .7s forwards; }
+@keyframes rflash { 0% { opacity:1; } 100% { opacity:0; } }
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+
+<!-- ── COUNTDOWN OVERLAY (global) ────────────────────────────────────── -->
+<div id="countdown-overlay">
+  <div id="countdown-num">3</div>
+  <div id="countdown-sub">Připravte se…</div>
+</div>
+
+<!-- ── INTRO ──────────────────────────────────────────────────────────── -->
+<div id="scr-intro" class="scr scr-center active">
+  <div class="card intro-card">
+    <span class="intro-rocket">🚀</span>
+    <div class="intro-title">KÓD VESMÍRU</div>
+    <div class="intro-sub">Mise záchrana kosmické lodi</div>
+    <div class="intro-story">
+      Vesmírná loď <strong>Hvězdný orel</strong> ztratila spojení se Zemí.
+      Palubní počítač je poškozený — devět klíčových systémů je odpojeno.
+      Jediná šance na záchranu posádky: zadat speciální znaky a opravit je.
+      Jsi připraven, kosmonaute?
+    </div>
+    <div class="field-label">Jméno kosmonauta</div>
+    <input class="text-input" id="name-input" type="text"
+           placeholder="Zadej své jméno…" maxlength="20" autocomplete="off">
+    <button class="btn-launch" id="btn-launch" onclick="studentJoin()" disabled>
+      🚀 Připojit se k misi
+    </button>
+    <div class="intro-note" style="margin-top: 14px;">
+      ⚠ Ověř klávesové zkratky: pravý Alt + V = @, pravý Alt + E = €
+    </div>
+  </div>
+</div>
+
+<!-- ── STUDENT LOBBY ───────────────────────────────────────────────────── -->
+<div id="scr-lobby-student" class="scr scr-center">
+  <div class="card student-lobby-card">
+    <span class="intro-rocket" style="font-size:44px">🧑‍🚀</span>
+    <div class="lb-title">Čekárna kosmonautů</div>
+    <div class="lb-name-tag">Přihlášen jako <span id="lb-my-name">—</span></div>
+    <div class="lb-section-label">Připojení kosmonauti</div>
+    <div class="chips-wrap" id="student-chips"></div>
+    <div class="waiting-pulse">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="lb-wait-msg">Čekej na spuštění mise učitelem…</div>
+  </div>
+</div>
+
+<!-- ── HOST LOBBY ──────────────────────────────────────────────────────── -->
+<div id="scr-lobby-host" class="scr" style="padding:40px 20px;align-items:center">
+  <div class="card host-lobby-card">
+    <div class="host-title">👩‍🏫 Velitelské centrum</div>
+    <div class="host-sub">🚀 Kód Vesmíru — ovládací panel mise</div>
+    <div class="host-count">Připojení kosmonauti: <strong id="host-count">0</strong></div>
+    <div style="font-size: 11px; color: #3a6aaa; margin-bottom: 8px;">
+      💡 Časový bonus: +10s = výhoda, −10s = handicap
+    </div>
+    <div class="players-box">
+      <div id="host-players-list"></div>
+      <div class="no-players-msg" id="no-players-msg">Žáci se ještě nepřipojili… Pošli jim odkaz.</div>
+    </div>
+    <button class="btn-start" id="btn-start" onclick="hostStart()" disabled>
+      ▶ SPUSTIT MISI
+    </button>
+    <br>
+    <button class="btn-reset-sm" onclick="hostReset()">🗑 Resetovat vše</button>
+  </div>
+</div>
+
+<!-- ── HOST LIVE (during game) ────────────────────────────────────────── -->
+<div id="scr-host-live" class="scr">
+  <div id="live-header">
+    <div class="live-logo">🚀 MISE PROBÍHÁ</div>
+    <div class="live-sep"></div>
+    <div class="live-progress-label">Dokončili: <strong id="live-done-count">0</strong></div>
+    <button class="btn-reset-sm" onclick="hostReset()" style="margin-left:12px">🗑 Reset</button>
+  </div>
+  <div class="live-layout">
+    <div>
+      <div class="live-section-title">📡 Postup hráčů</div>
+      <div id="live-progress-list"></div>
+    </div>
+    <div>
+      <div class="live-section-title">🏆 Výsledky</div>
+      <div id="live-lb-list">
+        <div class="lb-empty-msg">Nikdo ještě nedokončil…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── GAME ────────────────────────────────────────────────────────────── -->
+<div id="scr-game" class="scr">
+  <div id="game-header">
+    <div class="hdr-logo">🚀 KÓD VESMÍRU</div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-pill">👤 <span id="hdr-name">—</span></div>
+    <div class="hdr-pill">⏱ <span id="hdr-timer">00:00</span></div>
+    <div class="hdr-pill hdr-hints-pill">💡 <span id="hdr-hints">0</span> nápověd</div>
+  </div>
+  <div class="game-layout">
+    <div class="ship-panel">
+      <svg id="ship-svg" viewBox="0 0 320 420">
+        <ellipse cx="160" cy="250" rx="95" ry="145" fill="#001040" opacity="0.5"/>
+        <polygon points="121,208 48,296 80,314 121,268" fill="#0c1928" stroke="#182e58" stroke-width="1.5"/>
+        <polygon points="199,208 272,296 240,314 199,268" fill="#0c1928" stroke="#182e58" stroke-width="1.5"/>
+        <polygon points="121,240 70,298 80,314 121,268" fill="#0e1e34" stroke="#1a3060" stroke-width="1" opacity="0.6"/>
+        <polygon points="199,240 250,298 240,314 199,268" fill="#0e1e34" stroke="#1a3060" stroke-width="1" opacity="0.6"/>
+        <rect x="119" y="158" width="82" height="212" rx="24" fill="#0e1c36" stroke="#1c3468" stroke-width="2"/>
+        <rect x="130" y="192" width="60" height="2" rx="1" fill="#1c3468" opacity="0.8"/>
+        <rect x="133" y="256" width="54" height="1.5" rx=".75" fill="#1c3468" opacity="0.6"/>
+        <rect x="130" y="316" width="60" height="1.5" rx=".75" fill="#1c3468" opacity="0.5"/>
+        <ellipse cx="160" cy="154" rx="30" ry="35" fill="#0b1830" stroke="#24509e" stroke-width="2"/>
+        <ellipse cx="160" cy="152" rx="22" ry="27" fill="#112448" opacity="0.95"/>
+        <ellipse cx="154" cy="147" rx="9" ry="11" fill="#1a449e" opacity="0.7"/>
+        <ellipse cx="157" cy="144" rx="4" ry="5" fill="#2a5aee" opacity="0.45"/>
+        <rect x="84" y="308" width="27" height="55" rx="9" fill="#090f22" stroke="#12265a" stroke-width="1.5"/>
+        <rect x="143" y="316" width="34" height="60" rx="11" fill="#090f22" stroke="#12265a" stroke-width="1.5"/>
+        <rect x="209" y="308" width="27" height="55" rx="9" fill="#090f22" stroke="#12265a" stroke-width="1.5"/>
+        <ellipse cx="97"  cy="365" rx="13" ry="5"  fill="#224eee" opacity="0.85" class="eng-glow"/>
+        <ellipse cx="160" cy="378" rx="17" ry="6"  fill="#3366ff" opacity="0.9"  class="eng-glow"/>
+        <ellipse cx="223" cy="365" rx="13" ry="5"  fill="#224eee" opacity="0.85" class="eng-glow"/>
+        <ellipse cx="97"  cy="376" rx="8"  ry="13" fill="#0033bb" opacity="0.3"  class="eng-glow"/>
+        <ellipse cx="160" cy="392" rx="10" ry="16" fill="#0044cc" opacity="0.3"  class="eng-glow"/>
+        <ellipse cx="223" cy="376" rx="8"  ry="13" fill="#0033bb" opacity="0.3"  class="eng-glow"/>
+        <line x1="160" y1="120" x2="160" y2="85" stroke="#24509e" stroke-width="2" stroke-linecap="round"/>
+        <line x1="146" y1="92" x2="174" y2="92" stroke="#24509e" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="150" y1="87" x2="170" y2="87" stroke="#24509e" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
+        <g id="sys-indicators"></g>
+      </svg>
+      <div class="sys-list" id="sys-list"></div>
+    </div>
+    <div class="challenge-panel">
+      <div class="sys-status-badge broken" id="sys-status-badge">⚠ NAČÍTÁM…</div>
+      <div class="char-display-area">
+        <span class="char-big" id="char-big">?</span>
+        <div class="char-name-disp" id="char-name-disp">—</div>
+      </div>
+      <div class="story-text" id="story-text">…</div>
+      <div class="input-label">Zadej znak na klávesnici</div>
+      <input class="char-input" id="char-input" type="text" maxlength="2"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             disabled placeholder="Stiskni správnou kombinaci kláves…">
+      <div class="hint-box" id="hint-box">
+        <div class="hint-label">💡 Nápověda</div>
+        <div class="hint-keys" id="hint-keys">—</div>
+      </div>
+      <div class="progress-bar-wrap" id="progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINISH ──────────────────────────────────────────────────────────── -->
+<div id="scr-finish" class="scr scr-center">
+  <div class="card finish-card">
+    <div class="finish-ship">🚀</div>
+    <div class="finish-title">Mise splněna!</div>
+    <div class="finish-sub" id="fin-sub">Hvězdný orel je zachráněn</div>
+    <div class="score-grid">
+      <div class="score-box"><div class="score-val" id="fin-time">--:--</div><div class="score-lbl">čas mise</div></div>
+      <div class="score-box"><div class="score-val" id="fin-hints">0</div><div class="score-lbl">nápovědy</div></div>
+    </div>
+    <div class="rating-box">
+      <div class="rating-icon"  id="fin-icon">🌟</div>
+      <div class="rating-label" id="fin-label">Velitel</div>
+      <div class="rating-sub"   id="fin-sub2">—</div>
+    </div>
+    <button class="btn-again" onclick="playAgain()">🔄 Hrát znovu</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const CHALLENGES = [
+  { char:'@',  name:'Komunikační systém', charName:'zavináč',          hint:'pravý Alt + V',
+    story:'Velín NASA čeká na zprávu. Zadej zavináč — bez něj nelze odeslat e-mail do kosmického střediska.' },
+  { char:'€',  name:'Navigační počítač',  charName:'euro',             hint:'pravý Alt + E',
+    story:'Zásobovací loď z ESA požaduje platbu. Aktivuj finanční modul zadáním znaku euro.' },
+  { char:'$',  name:'Databáze NASA',      charName:'dolar',            hint:'pravý Alt + Ů',
+    story:'Americká základna odmítá připojení. Přístupový kód začíná znakem dolaru.' },
+  { char:'#',  name:'Šifrovací kanál',    charName:'mřížka / hashtag', hint:'pravý Alt + X',
+    story:'Nepřítel odposlouchává! Mřížka aktivuje tajný šifrovací kanál.' },
+  { char:'\\', name:'Řídicí soubory',     charName:'zpětné lomítko',   hint:'pravý Alt + Q',
+    story:'Cesta k opravnému programu: C:\\SHIP\\REPAIR.EXE — potřebujeme zpětné lomítko.' },
+  { char:'|',  name:'Datové potrubí',     charName:'svislá čára',      hint:'pravý Alt + W',
+    story:'Dva palubní počítače jsou odpojeny. Propoj je svislou čárou a obnov datový tok.' },
+  { char:'{',  name:'Energetický zesilovač', charName:'složená závorka', hint:'pravý Alt + B',
+    story:'Řídicí blok motoru se rozpadl! Složená závorka uzavře kód a obnoví výkon.' },
+  { char:'&',  name:'Logický propojovač', charName:'ampersand',        hint:'pravý Alt + C',
+    story:'Systémy A & B musí pracovat společně. Ampersand je propojí do jednoho celku!' },
+  { char:'~',  name:'Záložní terminál',   charName:'vlnovka',          hint:'pravý Alt + +',
+    story:'Hlavní počítač selhává. Vlnovka aktivuje záložní terminál — poslední šance!' },
+];
+
+const SYS_POS = [
+  {x:160,y:82},{x:160,y:152},{x:160,y:224},{x:78,y:242},{x:242,y:242},
+  {x:160,y:282},{x:97,y:338},{x:223,y:338},{x:160,y:358},
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const isHostByUrl = new URLSearchParams(location.search).has('host');
+let   isHost      = isHostByUrl;
+const socket      = io();
+
+// Register as host on server so only hosts can set bonuses
+if (isHost) socket.emit('register_host');
+
+let myId        = null;
+let myName      = '';
+let currentIdx  = 0;
+let startTime   = null;
+let totalHints  = 0;
+let hintTimer   = null;
+let gameTimer   = null;
+
+let livePlayers = {};   // host: id → { name, systemsDone, finished }
+let leaderboard = [];
+
+// Prevent copy/paste of challenge char
+document.addEventListener('copy',  e => { if (!isHost) e.preventDefault(); });
+document.addEventListener('paste', e => { if (e.target.id === 'char-input') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if (!isHost && (e.ctrlKey || e.metaKey) && ['c','v','x','u'].includes(e.key.toLowerCase()))
+    e.preventDefault();
+});
+
+// ── Stars ─────────────────────────────────────────────────────────────────────
+(function() {
+  const cv = document.getElementById('stars-canvas');
+  const cx = cv.getContext('2d');
+  let W, H, stars;
+  const resize = () => {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    stars = Array.from({length:220}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.4+.3, a: Math.random(),
+      da: (Math.random()*.007+.002)*(Math.random()>.5?1:-1),
+    }));
+  };
+  resize(); addEventListener('resize', resize);
+  (function draw() {
+    cx.clearRect(0,0,W,H);
+    stars.forEach(s => {
+      s.a += s.da; if (s.a>1||s.a<.1) s.da*=-1;
+      cx.beginPath(); cx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(170,210,255,${s.a})`; cx.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+// ── Screen helper ─────────────────────────────────────────────────────────────
+const STUDENT_SCREENS = new Set(['scr-lobby-student', 'scr-finish']);
+const HOST_SCREENS    = new Set(['scr-lobby-host', 'scr-host-live']);
+
+function show(id) {
+  // Safety: host never sees student screens, student never sees host-only screens
+  if (isHost && STUDENT_SCREENS.has(id)) return;
+  if (!isHost && HOST_SCREENS.has(id))   return;
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Chip renderer (shared) ────────────────────────────────────────────────────
+function renderChips(containerId, players, highlightId) {
+  const el = document.getElementById(containerId);
+  const list = Object.values(players);
+  el.innerHTML = list.map(p => `
+    <div class="pchip">
+      <div class="pchip-dot${p.id === highlightId ? ' me' : ''}"></div>
+      ${esc(p.name)}
+    </div>`).join('');
+}
+
+// ── Socket: initial state ─────────────────────────────────────────────────────
+socket.on('state', ({ status, players }) => {
+  livePlayers = players || {};
+  if (isHost) {
+    show('scr-lobby-host');
+    renderHostLobby();
+    if (status === 'playing') {
+      show('scr-host-live');
+      renderLiveProgress();
+    }
+  }
+});
+
+// ── Socket: players list updates ──────────────────────────────────────────────
+socket.on('players', (players) => {
+  livePlayers = players;
+
+  // Student lobby
+  if (myId) renderChips('student-chips', players, myId);
+
+  // Host lobby
+  if (document.getElementById('scr-lobby-host').classList.contains('active')) {
+    renderHostLobby();
+  }
+
+  // Host live
+  if (document.getElementById('scr-host-live').classList.contains('active')) {
+    renderLiveProgress();
+  }
+});
+
+// ── STUDENT: join ─────────────────────────────────────────────────────────────
+document.getElementById('name-input').addEventListener('input', function() {
+  document.getElementById('btn-launch').disabled = !this.value.trim();
+});
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') studentJoin();
+});
+
+function studentJoin() {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) return;
+  myName = name;
+  socket.emit('join', name);
+}
+
+socket.on('joined', ({ id, name }) => {
+  if (isHost) return;   // host never joins as player
+  myId = id; myName = name;
+  document.getElementById('lb-my-name').textContent = name;
+  renderChips('student-chips', livePlayers, myId);
+  show('scr-lobby-student');
+});
+
+socket.on('game_in_progress', () => {
+  alert('Hra již probíhá — počkej na příští kolo.');
+});
+
+// ── COUNTDOWN ────────────────────────────────────────────────────────────────
+socket.on('countdown_start', () => {
+  const ov = document.getElementById('countdown-overlay');
+  ov.classList.add('show');
+  document.getElementById('countdown-num').textContent = '3';
+  document.getElementById('countdown-sub').textContent = 'Připravte se…';
+});
+
+socket.on('countdown_tick', (n) => {
+  const el = document.getElementById('countdown-num');
+  el.textContent = n > 0 ? n : 'START!';
+  el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'cdown-pop .45s';
+  if (n === 0) document.getElementById('countdown-sub').textContent = '🚀 Mise začíná!';
+});
+
+// ── GAME START ────────────────────────────────────────────────────────────────
+socket.on('game_start', () => {
+  document.getElementById('countdown-overlay').classList.remove('show');
+  if (isHost) {
+    show('scr-host-live');
+    renderLiveProgress();
+  } else {
+    startGame();
+  }
+});
+
+// ── HOST functions ────────────────────────────────────────────────────────────
+
+// Event delegation for bonus buttons (attached once)
+document.getElementById('host-players-list')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.host-bonus-btn');
+  if (!btn) return;
+  const playerId = btn.dataset.playerId;
+  const delta = parseInt(btn.dataset.delta, 10);
+  const player = livePlayers[playerId];
+  if (!player) return;
+  const currentBonus = player.timeBonus || 0;
+  socket.emit('set_bonus', { playerId, bonus: currentBonus + delta });
+});
+
+function renderHostLobby() {
+  const players = livePlayers;
+  const count   = Object.keys(players).length;
+
+  const noMsg = document.getElementById('no-players-msg');
+  if (noMsg) noMsg.style.display = count ? 'none' : 'block';
+  const countEl = document.getElementById('host-count');
+  if (countEl) countEl.textContent = count;
+  const startBtn = document.getElementById('btn-start');
+  if (startBtn) startBtn.disabled = count < 1;
+
+  const listEl = document.getElementById('host-players-list');
+  if (!listEl) return;
+
+  if (count === 0) {
+    listEl.innerHTML = '';
+    return;
+  }
+
+  listEl.innerHTML = Object.values(players).map(p => {
+    const bonus = p.timeBonus || 0;
+    const bonusClass = bonus > 0 ? 'positive' : bonus < 0 ? 'negative' : '';
+    const bonusText = bonus > 0 ? `+${bonus}s` : bonus < 0 ? `${bonus}s` : '0s';
+    return `
+      <div class="host-player-row">
+        <div class="host-player-name">${esc(p.name)}</div>
+        <div class="host-bonus-label">Bonus:</div>
+        <div class="host-bonus-controls">
+          <button class="host-bonus-btn" data-player-id="${esc(p.id)}" data-delta="-10">−</button>
+          <div class="host-bonus-value ${bonusClass}">${bonusText}</div>
+          <button class="host-bonus-btn" data-player-id="${esc(p.id)}" data-delta="10">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function hostStart() { socket.emit('start'); }
+
+function hostReset() {
+  if (confirm('Resetovat misi? Všichni hráči budou vráceni do lobby.')) {
+    socket.emit('reset');
+  }
+}
+
+socket.on('game_reset', () => {
+  livePlayers = {};
+  leaderboard = [];
+  document.getElementById('countdown-overlay').classList.remove('show');
+  if (isHost) {
+    renderHostLobby();
+    show('scr-lobby-host');
+  } else {
+    myId = null; myName = '';
+    show('scr-intro');
+  }
+});
+
+// ── HOST live progress ────────────────────────────────────────────────────────
+socket.on('player_progress', ({ id, systemsDone }) => {
+  if (livePlayers[id]) livePlayers[id].systemsDone = systemsDone;
+  if (document.getElementById('scr-host-live').classList.contains('active'))
+    renderLiveProgress();
+});
+
+socket.on('player_finished_event', ({ id, rank, icon, label, time, hints, adjusted }) => {
+  if (livePlayers[id]) {
+    livePlayers[id].finished = true;
+    livePlayers[id].systemsDone = 9;
+    livePlayers[id].finishRank  = rank;
+    livePlayers[id].finishIcon  = icon;
+    livePlayers[id].finishLabel = label;
+    livePlayers[id].finishTime  = adjusted;
+  }
+  const doneEl = document.getElementById('live-done-count');
+  if (doneEl) doneEl.textContent = Object.values(livePlayers).filter(p => p.finished).length;
+  if (document.getElementById('scr-host-live').classList.contains('active'))
+    renderLiveProgress();
+});
+
+socket.on('leaderboard', (lb) => {
+  leaderboard = lb;
+  renderLiveLeaderboard();
+});
+
+function renderLiveProgress() {
+  const el   = document.getElementById('live-progress-list');
+  if (!el) return;
+  const list = Object.values(livePlayers).sort((a, b) => b.systemsDone - a.systemsDone);
+  if (!list.length) { el.innerHTML = '<div class="lb-empty-msg">Čekám na hráče…</div>'; return; }
+  el.innerHTML = list.map(p => {
+    const pct  = Math.round(p.systemsDone / 9 * 100);
+    const done = p.finished;
+    return `<div class="live-player-row">
+      <div class="live-pname" title="${esc(p.name)}">${esc(p.name)}</div>
+      <div class="live-track">
+        <div class="live-bar${done?' done':''}" style="width:${pct}%"></div>
+      </div>
+      <div class="live-sys-count">${p.systemsDone}/9</div>
+      <div class="live-rating">${done ? (p.finishIcon||'✓') : ''}</div>
+    </div>`;
+  }).join('');
+  const doneEl = document.getElementById('live-done-count');
+  if (doneEl) doneEl.textContent = list.filter(p => p.finished).length;
+}
+
+function renderLiveLeaderboard() {
+  const el = document.getElementById('live-lb-list');
+  if (!el) return;
+  if (!leaderboard.length) { el.innerHTML = '<div class="lb-empty-msg">Nikdo ještě nedokončil…</div>'; return; }
+  const medals = ['🌟','🥇','🥈','🥉'];
+  el.innerHTML = leaderboard.map((e, i) => {
+    const bonusText = e.timeBonus ? ` <span style="color:${e.timeBonus > 0 ? '#00ff88' : '#ff6677'};font-size:11px">(${e.timeBonus > 0 ? '+' : ''}${e.timeBonus}s)</span>` : '';
+    return `
+    <div class="lb-row">
+      <div class="lb-rank">${medals[i]||'#'+(i+1)}</div>
+      <div class="lb-name">${esc(e.name)}${bonusText}</div>
+      <div class="lb-rating-txt">${e.icon} ${e.label}</div>
+      <div class="lb-time-txt">${fmt(e.adjusted)}</div>
+      <div class="lb-hints-txt">${e.hints}× 💡</div>
+    </div>`;
+  }).join('');
+}
+
+// ── STUDENT game ──────────────────────────────────────────────────────────────
+function startGame() {
+  currentIdx = 0; totalHints = 0; startTime = Date.now();
+  document.getElementById('hdr-name').textContent  = myName;
+  document.getElementById('hdr-hints').textContent = '0';
+  document.getElementById('hdr-timer').textContent = '00:00';
+  show('scr-game');
+  buildGameUI();
+  loadChallenge();
+  clearInterval(gameTimer);
+  gameTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('hdr-timer').textContent = fmt(s);
+  }, 500);
+}
+
+function buildGameUI() {
+  const g = document.getElementById('sys-indicators');
+  g.innerHTML = SYS_POS.map((p, i) => `
+    <g class="sys-dot inactive" id="sdot-${i}">
+      <circle cx="${p.x}" cy="${p.y}" r="15" stroke-width="1.5"/>
+      <text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central"
+            font-family="Courier New" font-size="11" font-weight="700"
+            fill="currentColor" style="user-select:none">${esc(CHALLENGES[i].char)}</text>
+    </g>`).join('');
+
+  document.getElementById('sys-list').innerHTML = CHALLENGES.map((ch, i) => `
+    <div class="sys-item inactive" id="sitem-${i}">
+      <div class="sitem-dot"></div>
+      <div class="sitem-name">${ch.name}</div>
+      <div class="sitem-char">${esc(ch.char)}</div>
+    </div>`).join('');
+
+  document.getElementById('progress-bar').innerHTML = CHALLENGES.map((_, i) =>
+    `<div class="prog-dot" id="pdot-${i}"></div>`).join('');
+}
+
+function updateGameUI() {
+  CHALLENGES.forEach((_, i) => {
+    const state = i < currentIdx ? 'done' : i === currentIdx ? 'active' : 'inactive';
+    ['sdot-','sitem-','pdot-'].forEach(pfx => {
+      const el = document.getElementById(pfx + i);
+      if (el) { el.classList.remove('inactive','active','done'); el.classList.add(state); }
+    });
+  });
+}
+
+function loadChallenge() {
+  clearTimeout(hintTimer);
+  const ch = CHALLENGES[currentIdx];
+  document.getElementById('sys-status-badge').textContent = '⚠ ' + ch.name.toUpperCase() + ' — ODPOJENO';
+  document.getElementById('sys-status-badge').className   = 'sys-status-badge broken';
+  document.getElementById('char-big').textContent         = ch.char;
+  document.getElementById('char-big').className           = 'char-big';
+  document.getElementById('char-name-disp').textContent   = ch.charName;
+  document.getElementById('story-text').textContent       = ch.story;
+  document.getElementById('hint-box').style.display       = 'none';
+  const inp = document.getElementById('char-input');
+  inp.value = ''; inp.className = 'char-input'; inp.disabled = false;
+  inp.placeholder = 'Stiskni: ' + ch.charName + '…';
+  inp.focus();
+  updateGameUI();
+  hintTimer = setTimeout(showHint, 30000);
+  socket.emit('progress', { systemsDone: currentIdx });
+}
+
+function showHint() {
+  totalHints++;
+  document.getElementById('hdr-hints').textContent = totalHints;
+  document.getElementById('hint-keys').textContent  = CHALLENGES[currentIdx].hint;
+  document.getElementById('hint-box').style.display = 'block';
+}
+
+document.getElementById('char-input').addEventListener('input', function() {
+  const val = this.value; this.value = '';
+  if (!val) return;
+  const target = CHALLENGES[currentIdx].char;
+  if (val === target || val.endsWith(target)) onCorrect(); else onWrong();
+});
+
+function onCorrect() {
+  clearTimeout(hintTimer);
+  const inp = document.getElementById('char-input');
+  inp.className = 'char-input success'; inp.disabled = true;
+  document.getElementById('char-big').classList.add('success');
+  document.getElementById('sys-status-badge').textContent = '✓ ' + CHALLENGES[currentIdx].name.toUpperCase() + ' — OPRAVENO';
+  document.getElementById('sys-status-badge').className   = 'sys-status-badge fixed';
+  const flash = document.createElement('div'); flash.className = 'repair-flash';
+  document.body.appendChild(flash); setTimeout(() => flash.remove(), 700);
+  ['sdot-','sitem-','pdot-'].forEach(pfx => {
+    const el = document.getElementById(pfx + currentIdx);
+    if (el) { el.classList.remove('active'); el.classList.add('done'); }
+  });
+  currentIdx++;
+  socket.emit('progress', { systemsDone: currentIdx });
+  if (currentIdx >= CHALLENGES.length) setTimeout(finishGame, 1300);
+  else setTimeout(loadChallenge, 1300);
+}
+
+function onWrong() {
+  const inp = document.getElementById('char-input');
+  inp.className = 'char-input error';
+  setTimeout(() => { inp.className = 'char-input'; inp.focus(); }, 380);
+}
+
+function finishGame() {
+  clearInterval(gameTimer);
+  const total = Math.floor((Date.now() - startTime) / 1000);
+
+  document.getElementById('fin-sub').textContent   = myName + ' zachránil Hvězdný orel!';
+  document.getElementById('fin-time').textContent  = fmt(total);
+  document.getElementById('fin-hints').textContent = totalHints;
+  document.getElementById('fin-icon').textContent  = '⏳';
+  document.getElementById('fin-label').textContent = 'Vyhodnocuji…';
+  document.getElementById('fin-sub2').textContent  = '';
+  show('scr-finish');
+  socket.emit('submit_score', { name: myName, time: total, hints: totalHints });
+}
+
+// Server responds with final rating (includes time bonus)
+socket.on('score_saved', ({ icon, label, adjusted }) => {
+  const sub =
+    label === 'Velitel'   ? 'Perfektní výkon, skutečný velitel!' :
+    label === 'Navigátor' ? 'Výborně, navigátor třídy!' :
+    label === 'Pilot'     ? 'Dobrá práce, pilot v akci!' :
+                            'Příště to zvládneš lépe!';
+  document.getElementById('fin-icon').textContent  = icon;
+  document.getElementById('fin-label').textContent = label;
+  document.getElementById('fin-sub2').textContent  = sub + ' · Upraven. čas: ' + fmt(adjusted);
+});
+
+function playAgain() { show('scr-lobby-student'); }
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+if (isHost) show('scr-lobby-host');
+// Note: intro starts with active class in HTML, all other screens start hidden.
+</script>
+</body>
+</html>

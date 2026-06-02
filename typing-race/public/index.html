@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⌨️ Závodní psaní</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f5f4f0;
+    --bg2:      #ffffff;
+    --bg3:      #eceae4;
+    --text:     #1a1a18;
+    --text2:    #6b6a65;
+    --text3:    #9c9a92;
+    --border:   rgba(0,0,0,0.1);
+    --blue:     #2d7dd2;
+    --blue-bg:  #e6f1fb;
+    --green:    #2a8a5c;
+    --green-bg: #e1f5ee;
+    --red:      #c0392b;
+    --red-bg:   #fceae8;
+    --amber:    #b06a10;
+    --amber-bg: #fdf0db;
+    --radius:   12px;
+    --radius-sm:8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:       #1c1c1a;
+      --bg2:      #252523;
+      --bg3:      #2e2e2b;
+      --text:     #e8e6de;
+      --text2:    #9c9a92;
+      --text3:    #6b6a65;
+      --border:   rgba(255,255,255,0.1);
+      --blue:     #5ba3e8;
+      --blue-bg:  #0d2d4a;
+      --green:    #4fc38a;
+      --green-bg: #0a2e1e;
+      --red:      #e87070;
+      --red-bg:   #2e0e0e;
+      --amber:    #e8a84a;
+      --amber-bg: #2e1a04;
+    }
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  /* ── Layout ── */
+  .page { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .logo { font-size: 22px; font-weight: 600; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 99px; font-weight: 500; }
+  .badge-host    { background: var(--amber-bg); color: var(--amber); }
+  .badge-student { background: var(--blue-bg);  color: var(--blue);  }
+
+  /* ── Cards ── */
+  .card { background: var(--bg2); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 14px; }
+
+  /* ── Buttons ── */
+  button { font-family: inherit; font-size: 14px; font-weight: 500; padding: 9px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg3); color: var(--text); cursor: pointer; transition: opacity .15s; }
+  button:hover:not(:disabled) { opacity: .8; }
+  button:disabled { opacity: .4; cursor: default; }
+  .btn-primary { background: var(--text); color: var(--bg); border-color: transparent; }
+  .btn-green   { background: var(--green); color: #fff; border-color: transparent; font-size: 16px; padding: 12px 28px; width: 100%; }
+  .btn-danger  { background: var(--red); color: #fff; border-color: transparent; }
+
+  /* ── Join form ── */
+  .join-wrap { text-align: center; padding: 40px 20px; }
+  .join-wrap h1 { font-size: 28px; margin-bottom: 8px; }
+  .join-wrap p  { color: var(--text2); margin-bottom: 28px; font-size: 15px; }
+  .join-row { display: flex; gap: 10px; max-width: 360px; margin: 0 auto; }
+  input[type=text] { flex: 1; font-family: inherit; font-size: 15px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); color: var(--text); outline: none; }
+  input[type=text]:focus { border-color: var(--blue); }
+
+  /* ── Player list ── */
+  .player-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .player-chip { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--bg3); font-size: 13px; font-weight: 500; }
+  .player-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  /* ── Host controls ── */
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .ctrl-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
+  select { width: 100%; font-family: inherit; font-size: 14px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); color: var(--text); }
+  textarea { width: 100%; font-family: inherit; font-size: 14px; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); color: var(--text); resize: vertical; min-height: 70px; outline: none; margin-bottom: 10px; }
+  textarea:focus { border-color: var(--blue); }
+  .custom-toggle { font-size: 13px; color: var(--blue); cursor: pointer; margin-bottom: 10px; display: inline-block; }
+
+  /* ── Race track ── */
+  .racer { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .racer:last-child { margin-bottom: 0; }
+  .racer-name { font-size: 14px; font-weight: 500; min-width: 100px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { flex: 1; background: var(--bg3); border-radius: 99px; height: 28px; position: relative; overflow: hidden; }
+  .bar { height: 100%; border-radius: 99px; transition: width .2s; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; min-width: 28px; position: relative; }
+  .car { font-size: 16px; line-height: 1; display: inline-block; transform: scaleX(-1); }
+  .racer-stats { font-size: 12px; color: var(--text3); min-width: 80px; text-align: right; }
+  .rank-badge { font-size: 16px; min-width: 24px; }
+
+  /* ── Text display ── */
+  .text-box { background: var(--bg3); border-radius: var(--radius-sm); padding: 16px; font-size: 17px; line-height: 1.9; letter-spacing: .01em; margin-bottom: 12px; user-select: none; }
+  .ch { color: var(--text3); }
+  .ch.done { color: var(--green); }
+  .ch.err  { color: var(--red); text-decoration: underline wavy; }
+  .ch.cur  { background: var(--blue-bg); border-radius: 3px; }
+
+  /* ── Typing input ── */
+  .input-row { display: flex; gap: 10px; align-items: center; }
+  #typing-input { flex: 1; font-size: 17px; padding: 12px 16px; border-radius: var(--radius-sm); border: 2px solid var(--border); background: var(--bg2); color: var(--text); outline: none; }
+  #typing-input:focus { border-color: var(--blue); }
+  #typing-input:disabled { opacity: .4; }
+  .timer-big { font-size: 20px; font-weight: 600; min-width: 60px; text-align: right; }
+
+  /* ── Stats row ── */
+  .stats-row { display: flex; gap: 16px; margin-top: 14px; }
+  .stat { background: var(--bg3); border-radius: var(--radius-sm); padding: 10px 16px; text-align: center; flex: 1; }
+  .stat-val { font-size: 24px; font-weight: 600; }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── Countdown overlay ── */
+  #countdown-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 100; align-items: center; justify-content: center; flex-direction: column; }
+  #countdown-overlay.show { display: flex; }
+  #countdown-num { font-size: 120px; font-weight: 700; color: #fff; line-height: 1; animation: pop .4s ease; }
+  #countdown-label { font-size: 20px; color: rgba(255,255,255,.7); margin-top: 12px; }
+  @keyframes pop { from { transform: scale(1.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* ── Results ── */
+  #results-card { display: none; }
+  #results-card.show { display: block; }
+  .result-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .result-row:last-child { border-bottom: none; }
+  .result-rank { font-size: 20px; min-width: 32px; }
+  .result-name { font-weight: 600; flex: 1; }
+  .result-detail { font-size: 13px; color: var(--text2); }
+
+  /* ── Waiting message ── */
+  .waiting { text-align: center; padding: 32px; color: var(--text2); }
+  .waiting .big { font-size: 40px; margin-bottom: 12px; }
+  .waiting p { font-size: 15px; }
+
+  /* ── Sections hidden by default ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── Responsive ── */
+  @media (max-width: 500px) {
+    .controls-grid { grid-template-columns: 1fr; }
+    .stats-row { flex-wrap: wrap; }
+    .racer-name { min-width: 70px; max-width: 70px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div class="logo">⌨️ Závodní psaní</div>
+    <div id="role-badge" class="badge"></div>
+  </div>
+
+  <!-- JOIN SECTION -->
+  <div id="section-join" class="section active">
+    <div class="join-wrap">
+      <div style="font-size:60px;margin-bottom:16px">🏁</div>
+      <h1>Závodní psaní</h1>
+      <p>Zadej své jméno a připoj se k závodišti!</p>
+      <div class="join-row">
+        <input type="text" id="name-input" placeholder="Tvoje jméno…" maxlength="20" autofocus>
+        <button class="btn-primary" onclick="joinGame()">Vstoupit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY SECTION -->
+  <div id="section-lobby" class="section">
+
+    <!-- Players online -->
+    <div class="card">
+      <div class="card-title">👥 Hráči online (<span id="player-count">0</span>)</div>
+      <div class="player-grid" id="player-list"></div>
+      <div id="no-players" style="color:var(--text3);font-size:14px">Zatím nikdo…</div>
+    </div>
+
+    <!-- Host controls -->
+    <div class="card" id="host-controls" style="display:none">
+      <div class="card-title">🎛️ Nastavení hry</div>
+      <div class="controls-grid">
+        <div>
+          <div class="ctrl-label">Obtížnost</div>
+          <select id="diff-select">
+            <option value="easy">Jednoduchá</option>
+            <option value="medium" selected>Střední</option>
+            <option value="hard">Těžší</option>
+          </select>
+        </div>
+        <div>
+          <div class="ctrl-label">Téma</div>
+          <select id="topic-select">
+            <option value="animals">Zvířata</option>
+            <option value="space">Vesmír</option>
+            <option value="games">Hry a sport</option>
+            <option value="food">Jídlo</option>
+          </select>
+        </div>
+      </div>
+      <span class="custom-toggle" onclick="toggleCustom()">✏️ Použít vlastní text</span>
+      <div id="custom-text-wrap" style="display:none">
+        <textarea id="custom-text" placeholder="Napište vlastní text (max 300 znaků)…" maxlength="300"></textarea>
+      </div>
+      <button class="btn-green" id="start-btn" onclick="startGame()" disabled>▶ Spustit závod</button>
+    </div>
+
+    <!-- Waiting (student) -->
+    <div class="card" id="student-wait">
+      <div class="waiting">
+        <div class="big">⏳</div>
+        <p>Čekej na učitele, ať spustí závod…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SECTION -->
+  <div id="section-game" class="section">
+
+    <!-- Race track -->
+    <div class="card">
+      <div class="card-title">🏎️ Závodní dráha</div>
+      <div id="race-track"></div>
+    </div>
+
+    <!-- Text + input -->
+    <div class="card">
+      <div class="text-box" id="text-display">Připravuje se text…</div>
+      <div class="input-row">
+        <input type="text" id="typing-input" placeholder="Klikni sem a začni psát…" disabled autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div class="timer-big" id="timer">--</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val" id="stat-wpm">--</div><div class="stat-lbl">slov/min</div></div>
+        <div class="stat"><div class="stat-val" id="stat-acc">--</div><div class="stat-lbl">přesnost</div></div>
+        <div class="stat"><div class="stat-val" id="stat-chars">0</div><div class="stat-lbl">znaků</div></div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card" id="results-card">
+      <div class="card-title">🏆 Výsledky</div>
+      <div id="results-list"></div>
+      <button class="btn-primary" style="margin-top:14px" id="reset-btn" onclick="resetGame()" style="display:none">🔄 Nové kolo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Countdown overlay -->
+<div id="countdown-overlay">
+  <div id="countdown-num">3</div>
+  <div id="countdown-label">Připrav se…</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const isHost = new URLSearchParams(location.search).has('host');
+const socket = io();
+
+let myId = null;
+let targetText = '';
+let startTime = null;
+let timerInterval = null;
+let gameStarted = false;
+let players = {};
+
+const COLORS = ['#2d7dd2','#2a8a5c','#b06a10','#9b59b6','#c0392b','#16a085','#d35400'];
+const CARS   = ['🏎️','🚗','🚙','🚕','🚌','🏍️','🚓'];
+
+// ── Role setup ──────────────────────────────────────────────────────────────
+document.getElementById('role-badge').textContent = isHost ? '👩‍🏫 Učitel' : '🎓 Žák';
+document.getElementById('role-badge').className = 'badge ' + (isHost ? 'badge-host' : 'badge-student');
+
+// ── Section helpers ─────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Join ────────────────────────────────────────────────────────────────────
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') joinGame();
+});
+
+function joinGame() {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) return;
+  socket.emit('join', name);
+}
+
+socket.on('joined', ({ id }) => {
+  myId = id;
+  show('section-lobby');
+  if (isHost) {
+    document.getElementById('host-controls').style.display = 'block';
+    document.getElementById('student-wait').style.display = 'none';
+  }
+});
+
+// ── Player list ─────────────────────────────────────────────────────────────
+socket.on('players', (p) => {
+  players = p;
+  renderPlayerList();
+  const count = Object.keys(p).length;
+  document.getElementById('player-count').textContent = count;
+  document.getElementById('no-players').style.display = count ? 'none' : 'block';
+  if (isHost) {
+    document.getElementById('start-btn').disabled = count < 1;
+  }
+});
+
+function renderPlayerList() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = Object.values(players).map((p, i) =>
+    `<div class="player-chip"><div class="dot"></div>${esc(p.name)}</div>`
+  ).join('');
+}
+
+// ── Host controls ───────────────────────────────────────────────────────────
+function toggleCustom() {
+  const wrap = document.getElementById('custom-text-wrap');
+  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+}
+
+function startGame() {
+  const difficulty = document.getElementById('diff-select').value;
+  const topic = document.getElementById('topic-select').value;
+  const customText = document.getElementById('custom-text').value.trim();
+  if (customText.length > 5) {
+    socket.emit('custom_text', customText);
+  }
+  socket.emit('start', { difficulty, topic });
+}
+
+function resetGame() {
+  socket.emit('reset');
+}
+
+// ── Countdown ───────────────────────────────────────────────────────────────
+socket.on('countdown_start', ({ text, players: p }) => {
+  targetText = text;
+  players = p;
+  show('section-game');
+  buildRaceTrack();
+  renderTextDisplay('');
+  document.getElementById('results-card').classList.remove('show');
+  document.getElementById('countdown-overlay').classList.add('show');
+  document.getElementById('countdown-num').textContent = '3';
+  document.getElementById('countdown-label').textContent = 'Připrav se…';
+});
+
+socket.on('countdown_tick', (n) => {
+  const el = document.getElementById('countdown-num');
+  el.textContent = n > 0 ? n : 'START!';
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = 'pop .4s ease';
+  if (n === 0) document.getElementById('countdown-label').textContent = '🏁';
+});
+
+// ── Game start ──────────────────────────────────────────────────────────────
+socket.on('game_start', ({ text, startedAt }) => {
+  targetText = text;
+  startTime = startedAt;
+  gameStarted = true;
+  document.getElementById('countdown-overlay').classList.remove('show');
+  const input = document.getElementById('typing-input');
+  input.disabled = false;
+  input.value = '';
+  input.focus();
+  timerInterval = setInterval(updateTimer, 100);
+});
+
+// ── Typing ──────────────────────────────────────────────────────────────────
+let lastSend = 0;
+document.getElementById('typing-input').addEventListener('input', function () {
+  if (!gameStarted) return;
+  const typed = this.value;
+  renderTextDisplay(typed);
+
+  const progress = Math.min(100, Math.round(typed.length / targetText.length * 100));
+  const wpm = calcWpm(typed);
+  const acc = calcAcc(typed);
+
+  document.getElementById('stat-chars').textContent = typed.length;
+  document.getElementById('stat-wpm').textContent = wpm;
+  document.getElementById('stat-acc').textContent = acc + ' %';
+
+  // Throttle progress updates (max 10/s)
+  const now = Date.now();
+  if (now - lastSend > 100) {
+    socket.emit('progress', { progress, wpm, accuracy: acc });
+    lastSend = now;
+  }
+
+  // Update own bar locally for smooth feel
+  updateBar(myId, progress);
+
+  if (typed === targetText) {
+    const elapsed = (Date.now() - startTime) / 1000;
+    socket.emit('finished', { wpm, accuracy: acc, time: elapsed.toFixed(1) });
+    this.disabled = true;
+    gameStarted = false;
+    clearInterval(timerInterval);
+  }
+});
+
+// ── Race track ──────────────────────────────────────────────────────────────
+function buildRaceTrack() {
+  const track = document.getElementById('race-track');
+  track.innerHTML = Object.values(players).map((p, i) => {
+    const color = COLORS[i % COLORS.length];
+    const car = CARS[i % CARS.length];
+    return `<div class="racer" id="racer-${p.id}">
+      <div class="racer-name" title="${esc(p.name)}">${esc(p.name)}</div>
+      <div class="track">
+        <div class="bar" id="bar-${p.id}" style="width:0%;background:${color}">
+          <span class="car">${car}</span>
+        </div>
+      </div>
+      <div class="racer-stats" id="stats-${p.id}">--</div>
+      <div class="rank-badge" id="rank-${p.id}"></div>
+    </div>`;
+  }).join('');
+}
+
+function updateBar(id, pct) {
+  const bar = document.getElementById('bar-' + id);
+  if (bar) bar.style.width = Math.max(pct, 0) + '%';
+}
+
+socket.on('player_progress', ({ id, progress, wpm, accuracy }) => {
+  updateBar(id, progress);
+  const stats = document.getElementById('stats-' + id);
+  if (stats && wpm) stats.textContent = wpm + ' sl/m';
+});
+
+socket.on('player_finished', ({ id, rank, wpm, time }) => {
+  updateBar(id, 100);
+  const rankEl = document.getElementById('rank-' + id);
+  if (rankEl) rankEl.textContent = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+  const stats = document.getElementById('stats-' + id);
+  if (stats) stats.textContent = `${time}s · ${wpm} sl/m`;
+});
+
+socket.on('game_over', ({ players: p }) => {
+  showResults(p);
+});
+
+function showResults(p) {
+  const sorted = Object.values(p).sort((a, b) => (a.rank || 99) - (b.rank || 99));
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('results-list').innerHTML = sorted.map((pl, i) =>
+    `<div class="result-row">
+      <div class="result-rank">${medals[i] || '#' + (i+1)}</div>
+      <div class="result-name">${esc(pl.name)}</div>
+      <div class="result-detail">${pl.finishTime ? pl.finishTime + 's · ' : ''}${pl.wpm} slov/min · ${pl.accuracy} %</div>
+    </div>`
+  ).join('');
+  document.getElementById('results-card').classList.add('show');
+  if (isHost) document.getElementById('reset-btn').style.display = 'inline-block';
+}
+
+socket.on('game_reset', () => {
+  gameStarted = false;
+  clearInterval(timerInterval);
+  document.getElementById('typing-input').disabled = true;
+  document.getElementById('timer').textContent = '--';
+  show('section-lobby');
+});
+
+// ── Text rendering ──────────────────────────────────────────────────────────
+function renderTextDisplay(typed) {
+  const disp = document.getElementById('text-display');
+  let html = '';
+  for (let i = 0; i < targetText.length; i++) {
+    let cls = 'ch';
+    if (i < typed.length) cls += typed[i] === targetText[i] ? ' done' : ' err';
+    else if (i === typed.length) cls += ' cur';
+    const c = targetText[i] === ' ' ? '&nbsp;' : esc(targetText[i]);
+    html += `<span class="${cls}">${c}</span>`;
+  }
+  disp.innerHTML = html;
+}
+
+// ── Stats helpers ───────────────────────────────────────────────────────────
+function calcWpm(typed) {
+  if (!startTime) return 0;
+  const elapsed = (Date.now() - startTime) / 1000 / 60;
+  return elapsed > 0 ? Math.round(typed.trim().split(/\s+/).filter(Boolean).length / elapsed) : 0;
+}
+
+function calcAcc(typed) {
+  if (!typed.length) return 100;
+  let errs = 0;
+  for (let i = 0; i < typed.length; i++) if (typed[i] !== targetText[i]) errs++;
+  return Math.round((typed.length - errs) / typed.length * 100);
+}
+
+function updateTimer() {
+  if (!startTime) return;
+  const s = ((Date.now() - startTime) / 1000).toFixed(1);
+  document.getElementById('timer').textContent = s + 's';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Initial state sync ──────────────────────────────────────────────────────
+socket.on('state', (s) => {
+  players = s.players;
+  if (s.status === 'playing' || s.status === 'finished') {
+    // late joiner — show game as read-only
+  }
+});
+</script>
+</body>
+</html>
